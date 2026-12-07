@@ -149,6 +149,59 @@ async function callGeminiJson<T>(
   };
 }
 
+async function callGeminiText(
+  client: GoogleGenAI,
+  prompt: string,
+  temperature = 0.4
+): Promise<{ text: string | null; reason: string }> {
+  const candidates = [
+    ...(cachedWorkingModel ? [cachedWorkingModel] : []),
+    "gemini-flash-lite-latest",
+    "gemini-flash-latest",
+    "gemini-2.5-flash",
+  ];
+  const seen = new Set<string>();
+  const errors: string[] = [];
+
+  for (const model of candidates) {
+    if (seen.has(model)) continue;
+    seen.add(model);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const response = await client.models.generateContent({
+          model,
+          contents: prompt,
+          config: {
+            temperature,
+            maxOutputTokens: 260,
+          },
+        });
+        const text = response.text?.trim() ?? "";
+        if (text) {
+          cachedWorkingModel = model;
+          return { text, reason: `Live ${model}` };
+        }
+        errors.push(`${model}:EMPTY`);
+        break;
+      } catch (err) {
+        const reason = sanitizeErrorReason(err);
+        errors.push(`${model}:${reason}`);
+        // Retry once only on transient 503/quota spikes, then move to next model
+        if (attempt === 0 && /503|high demand|QUOTA/i.test(reason)) {
+          await new Promise((r) => setTimeout(r, 250));
+          continue;
+        }
+        break;
+      }
+    }
+  }
+
+  return {
+    text: null,
+    reason: errors.slice(0, 3).join(" | ").slice(0, 180) || "GEMINI_UNAVAILABLE",
+  };
+}
+
 export async function probeGeminiHealth(): Promise<{
   configured: boolean;
   reachable: boolean;
@@ -580,7 +633,25 @@ export function buildFallbackChatReply(
     };
   }
 
-  if (/\b(score|scorer|copy|pitch|caption|ad|rewrite|tab|how|what does|launchpulse|pulsebot)\b/i.test(q)) {
+  if (/\b(grow|growth|help|sales|customer|client|scale|startup|business|marketing|promote|strategy|start)\b/i.test(q)) {
+    if (profile && report) {
+      const top1 = report.channelAllocations[0];
+      const top2 = report.channelAllocations[1];
+      return {
+        engineMode: "DETERMINISTIC_FALLBACK",
+        engineReason: reason,
+        answer: `Yes — LaunchPulse AI grows ${profile.startupName} by preventing wasted budget and focusing you on the highest-ROI channels: allocate ${top1?.sharePct ?? 40}% to ${top1?.name} and ${top2?.sharePct ?? 25}% to ${top2?.name}, keep acquisition below ₹${report.unitEconomics.maxAffordableCac}/customer (Break-Even: ${report.unitEconomics.breakEvenOrders} orders/mo), and follow the 7-Day Execution Plan + Copy Scorer tabs to convert ${profile.targetAudience}.`,
+      };
+    }
+    return {
+      engineMode: "DETERMINISTIC_FALLBACK",
+      engineReason: reason,
+      answer:
+        "Yes! LaunchPulse AI helps grow your business by calculating your safe CAC & break-even orders, blocking wasteful ad spend, diagnosing funnel leaks, generating a 7-day channel-specific action plan, scoring your ad/pitch copy, and creating tracked UTM links.",
+    };
+  }
+
+  if (/\b(score|scorer|copy|pitch|caption|ad|rewrite|tab|how|what does|launchpulse|pulsebot|overview)\b/i.test(q)) {
     return {
       engineMode: "DETERMINISTIC_FALLBACK",
       engineReason: reason,
@@ -592,7 +663,7 @@ export function buildFallbackChatReply(
   return {
     engineMode: "DETERMINISTIC_FALLBACK",
     engineReason: reason,
-    answer: `${startupCtx}I'm PulseBot, your LaunchPulse AI growth guide. Ask me about CAC, LTV (3:1 guardrail), Break-Even orders, why Paid Ads get blocked (<₹8,000 or Pre-Launch), Funnel leaks, UTM links, or how any tab on LaunchPulse AI works!`,
+    answer: `${startupCtx}I'm PulseBot, your LaunchPulse AI growth guide. Ask me how to grow your business, what CAC/LTV or Break-Even mean, why Paid Ads get blocked, how to fix funnel leaks, or how any tab works!`,
   };
 }
 
@@ -635,19 +706,16 @@ USER QUESTION:
 ${cleanQuestion}
 """
 
-Answer clearly, concisely (2-5 sentences), accurately grounded in the numbers/rules above, and return ONLY valid JSON:
-{
-  "answer": "helpful concise reply"
-}`;
+Answer clearly, directly, and concisely (2-4 plain sentences, no markdown code blocks), grounded in the numbers, tabs, and business rules above.`;
 
-  const outcome = await callGeminiJson<{ answer?: string }>(client, prompt, 0.35);
-  if (!outcome.data?.answer) {
+  const outcome = await callGeminiText(client, prompt, 0.35);
+  if (!outcome.text) {
     return buildFallbackChatReply(cleanQuestion, profile, report, outcome.reason);
   }
 
   return {
     engineMode: "GEMINI_LIVE",
     engineReason: outcome.reason,
-    answer: outcome.data.answer.trim(),
+    answer: outcome.text,
   };
 }

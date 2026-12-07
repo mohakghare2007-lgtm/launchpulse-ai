@@ -113,6 +113,10 @@ test("PulseBot fallback answers unit economics and guardrail questions using sta
 
   const adsReply = buildFallbackChatReply("Why are paid ads blocked?", profile, report);
   assert.ok(adsReply.answer.includes("RULE_MIN_PAID_BUDGET"));
+
+  const growReply = buildFallbackChatReply("can it help me to grow my business", profile, report);
+  assert.ok(growReply.answer.toLowerCase().includes("yes"));
+  assert.ok(growReply.answer.includes(report.channelAllocations[0].name));
 });
 
 test("answerFounderQuestion falls back cleanly when GEMINI_API_KEY is unset", async () => {
