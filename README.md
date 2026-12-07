@@ -115,5 +115,5 @@ Open `http://localhost:3000`.
 ---
 
 ## 11. Live Application Link
-- **Public Live URL:** *(Deploy to Vercel and paste your live `https://*.vercel.app` URL here before final submission)*
-- **GitHub Repository:** *(Single `main` branch, public repository)*
+- **Public Live URL:** *(Deploy on Vercel from the GitHub repo below and update this line with your `https://*.vercel.app` URL)*
+- **GitHub Repository:** https://github.com/mohakghare2007-lgtm/launchpulse-ai *(Single `main` branch, public repository)*
