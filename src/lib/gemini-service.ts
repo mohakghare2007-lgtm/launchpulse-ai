@@ -95,10 +95,9 @@ async function callGeminiJson<T>(
 ): Promise<GeminiCallOutcome<T>> {
   const staticCandidates = [
     ...(cachedWorkingModel ? [cachedWorkingModel] : []),
-    "gemini-2.5-flash",
+    "gemini-flash-lite-latest",
     "gemini-flash-latest",
-    "gemini-2.5-flash-lite",
-    "gemini-2.0-flash",
+    "gemini-2.5-flash",
   ];
   const tried = new Set<string>();
   const errors: string[] = [];
@@ -139,7 +138,7 @@ async function callGeminiJson<T>(
 
   // Fallback: dynamically list models enabled for this API key
   const dynamicModels = await discoverCandidateModels(client);
-  for (const model of dynamicModels.slice(0, 4)) {
+  for (const model of dynamicModels.slice(0, 8)) {
     const ok = await tryModel(model);
     if (ok) return ok;
   }

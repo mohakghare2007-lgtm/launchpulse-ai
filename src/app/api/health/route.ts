@@ -9,7 +9,7 @@ export async function GET(request: NextRequest) {
     status: "ok",
     service: "LaunchPulse AI",
     vertical: "Industries",
-    googleServices: ["@google/genai", "gemini-2.5-flash"],
+    googleServices: ["@google/genai", "gemini-flash-lite-latest", "gemini-flash-latest"],
     geminiConfigured: Boolean(process.env.GEMINI_API_KEY?.trim()),
     ...(geminiProbe ? { geminiProbe } : {}),
     timestamp: new Date().toISOString(),
