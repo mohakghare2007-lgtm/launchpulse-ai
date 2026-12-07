@@ -60,46 +60,94 @@ interface GeminiCallOutcome<T> {
   reason: string;
 }
 
+let cachedWorkingModel: string | null = null;
+
+async function discoverCandidateModels(client: GoogleGenAI): Promise<string[]> {
+  const discovered: string[] = [];
+  try {
+    const pager = await client.models.list({ config: { pageSize: 50 } });
+    for await (const model of pager) {
+      const id = (model.name ?? "").replace(/^models\//, "");
+      const actions = model.supportedActions ?? [];
+      const isGen = actions.length === 0 || actions.includes("generateContent");
+      const isTextGemini =
+        id.includes("gemini") &&
+        !/embedding|imagen|veo|tts|audio|robotics|computer-use|aqa/i.test(id);
+      if (id && isGen && isTextGemini) {
+        discovered.push(id);
+      }
+    }
+  } catch {
+    // Ignore discovery failure; static candidates remain
+  }
+  // Prefer flash models first for speed
+  return discovered.sort((a, b) => {
+    const aFlash = a.includes("flash") ? 0 : 1;
+    const bFlash = b.includes("flash") ? 0 : 1;
+    return aFlash - bFlash;
+  });
+}
+
 async function callGeminiJson<T>(
   client: GoogleGenAI,
   prompt: string,
   temperature: number
 ): Promise<GeminiCallOutcome<T>> {
-  const attempts: Array<{ model: string; disableThinking: boolean }> = [
-    { model: "gemini-2.5-flash", disableThinking: true },
-    { model: "gemini-2.5-flash-lite", disableThinking: true },
-    { model: "gemini-2.0-flash", disableThinking: false },
+  const staticCandidates = [
+    ...(cachedWorkingModel ? [cachedWorkingModel] : []),
+    "gemini-2.5-flash",
+    "gemini-flash-latest",
+    "gemini-2.5-flash-lite",
+    "gemini-2.0-flash",
   ];
+  const tried = new Set<string>();
+  const errors: string[] = [];
 
-  let lastReason = "EMPTY_RESPONSE";
-  for (const attempt of attempts) {
+  const tryModel = async (model: string): Promise<GeminiCallOutcome<T> | null> => {
+    if (tried.has(model)) return null;
+    tried.add(model);
     try {
       const response = await client.models.generateContent({
-        model: attempt.model,
+        model,
         contents: prompt,
         config: {
           responseMimeType: "application/json",
           temperature,
-          ...(attempt.disableThinking
-            ? { thinkingConfig: { thinkingBudget: 0 } }
-            : {}),
         },
       });
       const rawText = response.text?.trim() ?? "";
       if (!rawText) {
-        lastReason = "EMPTY_RESPONSE";
-        continue;
+        errors.push(`${model}:EMPTY`);
+        return null;
       }
+      cachedWorkingModel = model;
       return {
         data: JSON.parse(extractJsonObject(rawText)) as T,
-        modelUsed: attempt.model,
-        reason: `Live ${attempt.model}`,
+        modelUsed: model,
+        reason: `Live ${model}`,
       };
     } catch (err) {
-      lastReason = sanitizeErrorReason(err);
+      errors.push(`${model}:${sanitizeErrorReason(err)}`);
+      return null;
     }
+  };
+
+  for (const model of staticCandidates) {
+    const ok = await tryModel(model);
+    if (ok) return ok;
   }
-  return { data: null, reason: lastReason };
+
+  // Fallback: dynamically list models enabled for this API key
+  const dynamicModels = await discoverCandidateModels(client);
+  for (const model of dynamicModels.slice(0, 4)) {
+    const ok = await tryModel(model);
+    if (ok) return ok;
+  }
+
+  return {
+    data: null,
+    reason: errors.slice(0, 3).join(" | ").slice(0, 180) || "GEMINI_UNAVAILABLE",
+  };
 }
 
 export async function probeGeminiHealth(): Promise<{
