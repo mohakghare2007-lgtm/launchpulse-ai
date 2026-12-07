@@ -4,6 +4,8 @@ import { critiqueAndRewriteCopy } from "@/lib/gemini-service";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { CritiqueRequestSchema } from "@/lib/validation";
 
+export const maxDuration = 60;
+
 export async function POST(request: NextRequest) {
   const clientIp =
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";

@@ -30,6 +30,51 @@ function getGeminiClient(): GoogleGenAI | null {
   return new GoogleGenAI({ apiKey });
 }
 
+function extractJsonObject(raw: string): string {
+  const trimmed = raw.trim();
+  const fenced = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
+  if (fenced) return fenced[1].trim();
+  const firstBrace = trimmed.indexOf("{");
+  const lastBrace = trimmed.lastIndexOf("}");
+  if (firstBrace !== -1 && lastBrace > firstBrace) {
+    return trimmed.slice(firstBrace, lastBrace + 1);
+  }
+  return trimmed;
+}
+
+async function callGeminiJson<T>(
+  client: GoogleGenAI,
+  prompt: string,
+  temperature: number
+): Promise<T | null> {
+  const attempts: Array<{ model: string; disableThinking: boolean }> = [
+    { model: "gemini-2.5-flash", disableThinking: true },
+    { model: "gemini-2.0-flash", disableThinking: false },
+  ];
+
+  for (const attempt of attempts) {
+    try {
+      const response = await client.models.generateContent({
+        model: attempt.model,
+        contents: prompt,
+        config: {
+          responseMimeType: "application/json",
+          temperature,
+          ...(attempt.disableThinking
+            ? { thinkingConfig: { thinkingBudget: 0 } }
+            : {}),
+        },
+      });
+      const rawText = response.text?.trim() ?? "";
+      if (!rawText) continue;
+      return JSON.parse(extractJsonObject(rawText)) as T;
+    } catch {
+      // Try next fallback model
+    }
+  }
+  return null;
+}
+
 function buildFallbackStrategy(
   profile: FounderProfileInput,
   report: DecisionReport
@@ -187,47 +232,38 @@ Return ONLY valid JSON matching this exact shape:
 }
 Ensure sevenDayCalendar has exactly 7 items (day 1 through 7).`;
 
-  try {
-    const response = await client.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: prompt,
-      config: {
-        responseMimeType: "application/json",
-        temperature: 0.65,
-      },
-    });
+  const parsed = await callGeminiJson<Omit<GeneratedStrategy, "engineMode">>(
+    client,
+    prompt,
+    0.65
+  );
 
-    const rawText = response.text?.trim() ?? "";
-    const parsed = JSON.parse(rawText) as Omit<GeneratedStrategy, "engineMode">;
-
-    if (
-      !parsed.positioningStatement ||
-      !Array.isArray(parsed.sevenDayCalendar) ||
-      parsed.sevenDayCalendar.length < 5
-    ) {
-      return buildFallbackStrategy(profile, report);
-    }
-
-    return {
-      engineMode: "GEMINI_LIVE",
-      positioningStatement: parsed.positioningStatement,
-      primaryAngle: parsed.primaryAngle || report.priorityFocus,
-      abHeadlines: Array.isArray(parsed.abHeadlines) ? parsed.abHeadlines.slice(0, 3) : [],
-      quickWins48h: Array.isArray(parsed.quickWins48h) ? parsed.quickWins48h.slice(0, 3) : [],
-      sevenDayCalendar: parsed.sevenDayCalendar.slice(0, 7).map((item, index) => ({
-        day: item.day ?? index + 1,
-        channel: item.channel || activeChannelList.split(";")[0],
-        format: item.format || "Post",
-        hook: item.hook || "",
-        body: item.body || "",
-        cta: item.cta || "",
-        bestTimeIst: item.bestTimeIst || "7:00 PM IST",
-        kpiToTrack: item.kpiToTrack || "Click-through rate",
-      })),
-    };
-  } catch {
+  if (
+    !parsed ||
+    !parsed.positioningStatement ||
+    !Array.isArray(parsed.sevenDayCalendar) ||
+    parsed.sevenDayCalendar.length < 5
+  ) {
     return buildFallbackStrategy(profile, report);
   }
+
+  return {
+    engineMode: "GEMINI_LIVE",
+    positioningStatement: parsed.positioningStatement,
+    primaryAngle: parsed.primaryAngle || report.priorityFocus,
+    abHeadlines: Array.isArray(parsed.abHeadlines) ? parsed.abHeadlines.slice(0, 3) : [],
+    quickWins48h: Array.isArray(parsed.quickWins48h) ? parsed.quickWins48h.slice(0, 3) : [],
+    sevenDayCalendar: parsed.sevenDayCalendar.slice(0, 7).map((item, index) => ({
+      day: item.day ?? index + 1,
+      channel: item.channel || activeChannelList.split(";")[0],
+      format: item.format || "Post",
+      hook: item.hook || "",
+      body: item.body || "",
+      cta: item.cta || "",
+      bestTimeIst: item.bestTimeIst || "7:00 PM IST",
+      kpiToTrack: item.kpiToTrack || "Click-through rate",
+    })),
+  };
 }
 
 function buildFallbackCritique(
@@ -341,53 +377,40 @@ Score honestly (do NOT inflate scores for weak drafts) and return ONLY valid JSO
   "whyItWorksBetter": "1-2 sentence explanation"
 }`;
 
-  try {
-    const response = await client.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: prompt,
-      config: {
-        responseMimeType: "application/json",
-        temperature: 0.45,
-      },
-    });
+  const parsed = await callGeminiJson<{
+    breakdown?: Partial<CritiqueBreakdown>;
+    issuesDetected?: string[];
+    strengths?: string[];
+    rewrittenCopy?: string;
+    whyItWorksBetter?: string;
+  }>(client, prompt, 0.45);
 
-    const parsed = JSON.parse(response.text?.trim() ?? "{}") as {
-      breakdown?: Partial<CritiqueBreakdown>;
-      issuesDetected?: string[];
-      strengths?: string[];
-      rewrittenCopy?: string;
-      whyItWorksBetter?: string;
-    };
-
-    const clamp25 = (n: unknown) =>
-      Math.max(0, Math.min(25, Math.round(Number(n ?? 12) || 12)));
-
-    const breakdown: CritiqueBreakdown = {
-      hookStrength: clamp25(parsed.breakdown?.hookStrength),
-      clarity: clamp25(parsed.breakdown?.clarity),
-      personaFit: clamp25(parsed.breakdown?.personaFit),
-      ctaPower: clamp25(parsed.breakdown?.ctaPower),
-    };
-    const totalScore =
-      breakdown.hookStrength +
-      breakdown.clarity +
-      breakdown.personaFit +
-      breakdown.ctaPower;
-
-    if (!parsed.rewrittenCopy) {
-      return buildFallbackCritique(input, report);
-    }
-
-    return {
-      engineMode: "GEMINI_LIVE",
-      totalScore,
-      breakdown,
-      issuesDetected: Array.isArray(parsed.issuesDetected) ? parsed.issuesDetected.slice(0, 4) : [],
-      strengths: Array.isArray(parsed.strengths) ? parsed.strengths.slice(0, 3) : [],
-      rewrittenCopy: parsed.rewrittenCopy,
-      whyItWorksBetter: parsed.whyItWorksBetter || "Sharper hook, persona targeting, and explicit CTA.",
-    };
-  } catch {
+  if (!parsed || !parsed.rewrittenCopy) {
     return buildFallbackCritique(input, report);
   }
+
+  const clamp25 = (n: unknown) =>
+    Math.max(0, Math.min(25, Math.round(Number(n ?? 12) || 12)));
+
+  const breakdown: CritiqueBreakdown = {
+    hookStrength: clamp25(parsed.breakdown?.hookStrength),
+    clarity: clamp25(parsed.breakdown?.clarity),
+    personaFit: clamp25(parsed.breakdown?.personaFit),
+    ctaPower: clamp25(parsed.breakdown?.ctaPower),
+  };
+  const totalScore =
+    breakdown.hookStrength +
+    breakdown.clarity +
+    breakdown.personaFit +
+    breakdown.ctaPower;
+
+  return {
+    engineMode: "GEMINI_LIVE",
+    totalScore,
+    breakdown,
+    issuesDetected: Array.isArray(parsed.issuesDetected) ? parsed.issuesDetected.slice(0, 4) : [],
+    strengths: Array.isArray(parsed.strengths) ? parsed.strengths.slice(0, 3) : [],
+    rewrittenCopy: parsed.rewrittenCopy,
+    whyItWorksBetter: parsed.whyItWorksBetter || "Sharper hook, persona targeting, and explicit CTA.",
+  };
 }
