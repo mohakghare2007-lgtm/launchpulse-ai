@@ -62,12 +62,14 @@ Millions of first-time founders, college-campus D2C brands, and small Indian MSM
 
 ---
 
-## 7. Technology Stack
-- **Frontend:** Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS, Lucide Icons
-- **Backend / API:** Next.js Route Handlers (`/api/strategy`, `/api/critique`, `/api/health`)
-- **AI Engine:** Google Gemini API (`@google/genai` — `gemini-2.5-flash` with JSON mode) + Deterministic Fallback Engine
-- **Validation & Security:** Zod schema validation, input sanitization, per-IP sliding-window rate limiter, server-side environment variables
-- **Testing:** Node.js native test runner (`node --experimental-strip-types --test`)
+## 7. Technology Stack & Google Services
+- **Google Services Used:**
+  - **Google Gemini API (`@google/genai` SDK):** Uses `gemini-2.5-flash` (low-latency `thinkingBudget: 0` JSON mode) with automatic model fallback (`gemini-2.5-flash-lite`, `gemini-2.0-flash`) to generate grounded 7-day execution calendars and conversion copy critiques.
+  - **Google AI Studio:** API key provisioning via `GEMINI_API_KEY` stored strictly in server-side environment variables.
+- **Frontend:** Next.js 15 (App Router), React 19, TypeScript (`strict: true`), Tailwind CSS, Lucide Icons, inline zero-latency SVG visuals
+- **Backend / API:** Next.js Route Handlers (`/api/strategy`, `/api/critique`, `/api/health`) with bounded 5-minute TTL response caching (`X-Cache: HIT | MISS`)
+- **Validation & Security:** Zod schema validation, prompt-injection sanitization, per-IP sliding-window rate limiter, and strict HTTP security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `HSTS`)
+- **Testing:** Node.js native test runner (`npm test`) covering unit economics, guardrails, validation, security/rate-limiting, caching, and fallback AI engines
 
 ---
 

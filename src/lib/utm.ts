@@ -44,6 +44,7 @@ export interface DayPlanItem {
 
 export interface GeneratedStrategy {
   engineMode: "GEMINI_LIVE" | "DETERMINISTIC_FALLBACK";
+  engineReason?: string;
   positioningStatement: string;
   primaryAngle: string;
   abHeadlines: string[];

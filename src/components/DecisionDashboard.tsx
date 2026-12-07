@@ -223,7 +223,14 @@ export function DecisionDashboard({
                 </div>
               </div>
 
-              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+              <div
+                className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100"
+                role="progressbar"
+                aria-label={`${channel.name} allocation percentage`}
+                aria-valuenow={channel.sharePct}
+                aria-valuemin={0}
+                aria-valuemax={100}
+              >
                 <div
                   className={`h-full rounded-full transition-all duration-300 ${
                     channel.blockedByRule ? "bg-slate-300" : "bg-indigo-600"

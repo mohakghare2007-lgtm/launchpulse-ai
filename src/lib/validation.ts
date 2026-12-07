@@ -24,10 +24,12 @@ export type BusinessModel = (typeof BUSINESS_MODELS)[number];
 export type StartupStage = (typeof STARTUP_STAGES)[number];
 export type PrimaryGoal = (typeof PRIMARY_GOALS)[number];
 
-/** Strip control chars and potential prompt-injection delimiters before passing user text to AI. */
+/** Strip control chars, quotes, and common prompt-injection directives before passing text to AI. */
 export function sanitizeUserText(input: string, maxLen = 500): string {
   return input
     .replace(/[\u0000-\u001F\u007F]/g, " ")
+    .replace(/"""|<\|im_start\|>|<\|im_end\|>/gi, " ")
+    .replace(/\b(ignore\s+(all\s+)?previous\s+instructions|system\s*:|assistant\s*:)\b/gi, "[redacted]")
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, maxLen);

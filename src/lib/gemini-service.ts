@@ -16,6 +16,7 @@ export interface CritiqueBreakdown {
 
 export interface CritiqueResult {
   engineMode: "GEMINI_LIVE" | "DETERMINISTIC_FALLBACK";
+  engineReason?: string;
   totalScore: number; // 0-100
   breakdown: CritiqueBreakdown;
   issuesDetected: string[];
@@ -30,6 +31,17 @@ function getGeminiClient(): GoogleGenAI | null {
   return new GoogleGenAI({ apiKey });
 }
 
+function sanitizeErrorReason(err: unknown): string {
+  const raw = err instanceof Error ? err.message : String(err ?? "Unknown error");
+  // Redact any Google API key pattern if ever present in an error string
+  const safe = raw.replace(/AIza[0-9A-Za-z_-]{10,}/g, "[REDACTED_KEY]");
+  if (/API_KEY_INVALID|API key not valid/i.test(safe)) return "API_KEY_INVALID";
+  if (/429|RESOURCE_EXHAUSTED|quota/i.test(safe)) return "QUOTA_EXCEEDED";
+  if (/403|PERMISSION_DENIED/i.test(safe)) return "PERMISSION_DENIED";
+  if (/404|NOT_FOUND/i.test(safe)) return "MODEL_NOT_FOUND";
+  return safe.slice(0, 80);
+}
+
 function extractJsonObject(raw: string): string {
   const trimmed = raw.trim();
   const fenced = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
@@ -42,16 +54,24 @@ function extractJsonObject(raw: string): string {
   return trimmed;
 }
 
+interface GeminiCallOutcome<T> {
+  data: T | null;
+  modelUsed?: string;
+  reason: string;
+}
+
 async function callGeminiJson<T>(
   client: GoogleGenAI,
   prompt: string,
   temperature: number
-): Promise<T | null> {
+): Promise<GeminiCallOutcome<T>> {
   const attempts: Array<{ model: string; disableThinking: boolean }> = [
     { model: "gemini-2.5-flash", disableThinking: true },
+    { model: "gemini-2.5-flash-lite", disableThinking: true },
     { model: "gemini-2.0-flash", disableThinking: false },
   ];
 
+  let lastReason = "EMPTY_RESPONSE";
   for (const attempt of attempts) {
     try {
       const response = await client.models.generateContent({
@@ -66,18 +86,47 @@ async function callGeminiJson<T>(
         },
       });
       const rawText = response.text?.trim() ?? "";
-      if (!rawText) continue;
-      return JSON.parse(extractJsonObject(rawText)) as T;
-    } catch {
-      // Try next fallback model
+      if (!rawText) {
+        lastReason = "EMPTY_RESPONSE";
+        continue;
+      }
+      return {
+        data: JSON.parse(extractJsonObject(rawText)) as T,
+        modelUsed: attempt.model,
+        reason: `Live ${attempt.model}`,
+      };
+    } catch (err) {
+      lastReason = sanitizeErrorReason(err);
     }
   }
-  return null;
+  return { data: null, reason: lastReason };
 }
 
-function buildFallbackStrategy(
+export async function probeGeminiHealth(): Promise<{
+  configured: boolean;
+  reachable: boolean;
+  detail: string;
+}> {
+  const client = getGeminiClient();
+  if (!client) {
+    return { configured: false, reachable: false, detail: "GEMINI_API_KEY missing" };
+  }
+  const outcome = await callGeminiJson<{ ok?: boolean }>(
+    client,
+    'Return ONLY JSON: {"ok": true}',
+    0
+  );
+  return {
+    configured: true,
+    reachable: Boolean(outcome.data?.ok),
+    detail: outcome.reason,
+  };
+}
+
+export function buildFallbackStrategy(
   profile: FounderProfileInput,
-  report: DecisionReport
+  report: DecisionReport,
+  reason = "Deterministic Rule Engine"
 ): GeneratedStrategy {
   const activeChannels = report.channelAllocations.filter((c) => c.sharePct > 0);
   const top1 = activeChannels[0]?.name ?? "Instagram Reels & YT Shorts";
@@ -135,7 +184,7 @@ function buildFallbackStrategy(
       body: `Real feedback from our first customers + a referral perk: bring 1 peer and unlock an exclusive starter bonus on ${profile.startupName}.`,
       cta: `Forward this message to 1 friend who needs this.`,
       bestTimeIst: "5:00 PM IST",
-      kpiToTrack: "Referred Leads / CAC ≤ ₹" + report.unitEconomics.maxAffordableCac,
+      kpiToTrack: "Referred Leads / CAC <= ₹" + report.unitEconomics.maxAffordableCac,
     },
     {
       day: 6,
@@ -161,6 +210,7 @@ function buildFallbackStrategy(
 
   return {
     engineMode: "DETERMINISTIC_FALLBACK",
+    engineReason: reason,
     positioningStatement: `${profile.startupName} helps ${profile.targetAudience} solve their core bottleneck through ${profile.tagline} — priced cleanly at ${priceStr} with a disciplined max CAC ceiling of ₹${report.unitEconomics.maxAffordableCac}.`,
     primaryAngle: `Focus 100% on ${top1} (${activeChannels[0]?.sharePct ?? 40}%) + ${top2} (${activeChannels[1]?.sharePct ?? 25}%), prioritizing: ${report.funnelDiagnosis.headline}.`,
     abHeadlines: [
@@ -183,7 +233,7 @@ export async function generateContextAwareStrategy(
 ): Promise<GeneratedStrategy> {
   const client = getGeminiClient();
   if (!client) {
-    return buildFallbackStrategy(profile, report);
+    return buildFallbackStrategy(profile, report, "GEMINI_API_KEY not set");
   }
 
   const safeStartup = sanitizeUserText(profile.startupName, 80);
@@ -232,11 +282,12 @@ Return ONLY valid JSON matching this exact shape:
 }
 Ensure sevenDayCalendar has exactly 7 items (day 1 through 7).`;
 
-  const parsed = await callGeminiJson<Omit<GeneratedStrategy, "engineMode">>(
+  const outcome = await callGeminiJson<Omit<GeneratedStrategy, "engineMode">>(
     client,
     prompt,
     0.65
   );
+  const parsed = outcome.data;
 
   if (
     !parsed ||
@@ -244,11 +295,12 @@ Ensure sevenDayCalendar has exactly 7 items (day 1 through 7).`;
     !Array.isArray(parsed.sevenDayCalendar) ||
     parsed.sevenDayCalendar.length < 5
   ) {
-    return buildFallbackStrategy(profile, report);
+    return buildFallbackStrategy(profile, report, outcome.reason);
   }
 
   return {
     engineMode: "GEMINI_LIVE",
+    engineReason: outcome.reason,
     positioningStatement: parsed.positioningStatement,
     primaryAngle: parsed.primaryAngle || report.priorityFocus,
     abHeadlines: Array.isArray(parsed.abHeadlines) ? parsed.abHeadlines.slice(0, 3) : [],
@@ -266,9 +318,10 @@ Ensure sevenDayCalendar has exactly 7 items (day 1 through 7).`;
   };
 }
 
-function buildFallbackCritique(
+export function buildFallbackCritique(
   input: CritiqueRequestInput,
-  report: DecisionReport
+  report: DecisionReport,
+  reason = "Heuristic + Rule Scorer"
 ): CritiqueResult {
   const copy = input.draftCopy.trim();
   const firstLine = copy.split(/\n|[.!?]/)[0]?.trim() ?? "";
@@ -325,6 +378,7 @@ function buildFallbackCritique(
 
   return {
     engineMode: "DETERMINISTIC_FALLBACK",
+    engineReason: reason,
     totalScore,
     breakdown: {
       hookStrength,
@@ -345,7 +399,7 @@ export async function critiqueAndRewriteCopy(
 ): Promise<CritiqueResult> {
   const client = getGeminiClient();
   if (!client) {
-    return buildFallbackCritique(input, report);
+    return buildFallbackCritique(input, report, "GEMINI_API_KEY not set");
   }
 
   const safeCopy = sanitizeUserText(input.draftCopy, 2000);
@@ -377,16 +431,17 @@ Score honestly (do NOT inflate scores for weak drafts) and return ONLY valid JSO
   "whyItWorksBetter": "1-2 sentence explanation"
 }`;
 
-  const parsed = await callGeminiJson<{
+  const outcome = await callGeminiJson<{
     breakdown?: Partial<CritiqueBreakdown>;
     issuesDetected?: string[];
     strengths?: string[];
     rewrittenCopy?: string;
     whyItWorksBetter?: string;
   }>(client, prompt, 0.45);
+  const parsed = outcome.data;
 
   if (!parsed || !parsed.rewrittenCopy) {
-    return buildFallbackCritique(input, report);
+    return buildFallbackCritique(input, report, outcome.reason);
   }
 
   const clamp25 = (n: unknown) =>
@@ -406,6 +461,7 @@ Score honestly (do NOT inflate scores for weak drafts) and return ONLY valid JSO
 
   return {
     engineMode: "GEMINI_LIVE",
+    engineReason: outcome.reason,
     totalScore,
     breakdown,
     issuesDetected: Array.isArray(parsed.issuesDetected) ? parsed.issuesDetected.slice(0, 4) : [],
