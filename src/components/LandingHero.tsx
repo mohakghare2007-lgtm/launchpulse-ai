@@ -52,7 +52,7 @@ export function LandingHero({
       <header className="sticky top-0 z-30 border-b border-cmd-border bg-cmd-bg/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-cmd-lime/30 bg-cmd-card shadow-inner">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-cmd-lime/40 bg-[#141D27] shadow-inner">
               <svg
                 width="20"
                 height="20"
@@ -61,13 +61,13 @@ export function LandingHero({
                 aria-hidden="true"
               >
                 <path
-                  d="M3 13h4l2.5-6 4 11 2.5-5H21"
+                  d="M2.5 13h4l2.5-6 4 11 2.5-5H21"
                   stroke="#B7F36B"
                   strokeWidth="2.4"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
-                <circle cx="19" cy="6" r="2" fill="#38D9B5" />
+                <circle cx="19" cy="6" r="2.2" fill="#38D9B5" />
               </svg>
             </div>
             <div>

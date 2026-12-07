@@ -1,28 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="lpGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#6366F1"/>
-      <stop offset="100%" stop-color="#10B981"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="16" fill="url(#lpGrad)"/>
-  <path
-    d="M36.5 15.5C41.8 14.2 46.8 14.8 49 16.9C51.1 19.1 51.7 24.1 50.4 29.4C48.8 35.8 44.5 41.3 38.6 44.7L33.5 39.6L26.3 32.4L21.2 27.3C24.6 21.4 30.1 17.1 36.5 15.5Z"
-    stroke="#FFFFFF"
-    stroke-width="3.2"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  />
-  <circle cx="39.5" cy="26.5" r="3.2" fill="#FFFFFF"/>
-  <path
-    d="M25.5 31.5L18.5 31.5L15 36.5L22.5 38.5M34.5 40.5L34.5 47.5L29.5 51L27.5 43.5"
-    stroke="#FFFFFF"
-    stroke-width="3"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  />
-  <path
-    d="M16 48C17.5 43.5 21 41.5 24.5 41.5C24.5 45 22.5 48.5 18 50L16 48Z"
-    fill="#FFFFFF"
-  />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="none">
+  <rect x="1" y="1" width="34" height="34" rx="10" fill="#141D27" stroke="#B7F36B" stroke-opacity="0.45" stroke-width="1.5"/>
+  <g transform="translate(6 6)">
+    <path
+      d="M2.5 13h4l2.5-6 4 11 2.5-5H21"
+      stroke="#B7F36B"
+      stroke-width="2.4"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <circle cx="19" cy="6" r="2.2" fill="#38D9B5"/>
+  </g>
 </svg>

@@ -251,21 +251,22 @@ export default function HomePage() {
                   onClick={() => setViewMode("landing")}
                   className="flex items-center gap-2.5 text-left"
                 >
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-cmd-lime/40 bg-cmd-card">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-cmd-lime/40 bg-[#141D27]">
                     <svg
-                      width="17"
-                      height="17"
+                      width="18"
+                      height="18"
                       viewBox="0 0 24 24"
                       fill="none"
                       aria-hidden="true"
                     >
                       <path
-                        d="M3 13h4l2.5-6 4 11 2.5-5H21"
+                        d="M2.5 13h4l2.5-6 4 11 2.5-5H21"
                         stroke="#B7F36B"
                         strokeWidth="2.4"
                         strokeLinecap="round"
                         strokeLinejoin="round"
                       />
+                      <circle cx="19" cy="6" r="2.2" fill="#38D9B5" />
                     </svg>
                   </div>
                   <div>
