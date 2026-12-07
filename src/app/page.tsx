@@ -1,16 +1,37 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { BookOpen, Building2, Rocket, X } from "lucide-react";
+import {
+  BarChart3,
+  BookOpen,
+  Building2,
+  Calendar,
+  LayoutDashboard,
+  MessageSquareWarning,
+  Rocket,
+  Sliders,
+  TrendingUp,
+  X,
+} from "lucide-react";
 import { DecisionDashboard } from "@/components/DecisionDashboard";
 import { ExecutionWorkspace } from "@/components/ExecutionWorkspace";
+import { OverviewSection } from "@/components/OverviewSection";
 import { StartupProfileForm } from "@/components/StartupProfileForm";
 import { runDecisionEngine, type DecisionReport } from "@/lib/decision-engine";
 import type { GeneratedStrategy } from "@/lib/utm";
 import { STARTUP_PRESETS, type FounderProfileInput } from "@/lib/validation";
 
+type MainTab =
+  | "overview"
+  | "inputs"
+  | "economics"
+  | "calendar"
+  | "scorer"
+  | "simulator_utm";
+
 export default function HomePage() {
   const initialProfile = STARTUP_PRESETS[0].data;
+  const [activeTab, setActiveTab] = useState<MainTab>("overview");
   const [profile, setProfile] = useState<FounderProfileInput>(initialProfile);
   const [report, setReport] = useState<DecisionReport>(() =>
     runDecisionEngine(initialProfile)
@@ -21,7 +42,10 @@ export default function HomePage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showLogicModal, setShowLogicModal] = useState(false);
 
-  const executePlan = async (targetProfile: FounderProfileInput) => {
+  const executePlan = async (
+    targetProfile: FounderProfileInput,
+    switchToEconomics = false
+  ) => {
     setIsSubmitting(true);
     setApiError(null);
     setFieldErrors({});
@@ -44,6 +68,9 @@ export default function HomePage() {
 
       setReport(json.report);
       setStrategy(json.strategy);
+      if (switchToEconomics) {
+        setActiveTab("economics");
+      }
     } catch {
       setApiError("Network error while connecting to the decision server.");
     } finally {
@@ -52,57 +79,134 @@ export default function HomePage() {
   };
 
   useEffect(() => {
-    void executePlan(initialProfile);
+    void executePlan(initialProfile, false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    void executePlan(profile);
+    void executePlan(profile, true);
   };
 
   const handlePresetSelect = (presetData: FounderProfileInput) => {
     setProfile(presetData);
-    void executePlan(presetData);
+    setReport(runDecisionEngine(presetData));
+    void executePlan(presetData, false);
   };
+
+  const handleQuickStartFromOverview = (presetData: FounderProfileInput) => {
+    setProfile(presetData);
+    setReport(runDecisionEngine(presetData));
+    void executePlan(presetData, true);
+  };
+
+  const navTabs: { id: MainTab; label: string; icon: React.ReactNode }[] = [
+    { id: "overview", label: "Overview", icon: <LayoutDashboard className="h-3.5 w-3.5" /> },
+    { id: "inputs", label: "Business & Funnel Inputs", icon: <TrendingUp className="h-3.5 w-3.5" /> },
+    { id: "economics", label: "Rule-Engine & Channel Allocation", icon: <BarChart3 className="h-3.5 w-3.5" /> },
+    { id: "calendar", label: "7-Day Execution Plan", icon: <Calendar className="h-3.5 w-3.5" /> },
+    { id: "scorer", label: "Ad / Pitch Scorer", icon: <MessageSquareWarning className="h-3.5 w-3.5" /> },
+    { id: "simulator_utm", label: "ROI Simulator & UTM", icon: <Sliders className="h-3.5 w-3.5" /> },
+  ];
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      {/* Top Bar */}
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-xs">
-              <Rocket className="h-5 w-5" />
+      {/* Executive Brand Header */}
+      <header className="bg-slate-950 text-white">
+        <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 text-white shadow-md">
+                <Rocket className="h-5 w-5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2.5">
+                  <h1 className="text-xl font-extrabold tracking-tight text-white">
+                    LaunchPulse AI
+                  </h1>
+                  <span className="rounded-md border border-indigo-400/30 bg-indigo-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-indigo-200">
+                    GTM Engine
+                  </span>
+                </div>
+                <p className="text-xs text-slate-400">
+                  Autonomous Unit-Economics, Budget Guardrails &amp; Growth Execution for Founders
+                </p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-lg font-extrabold tracking-tight text-slate-900">
-                LaunchPulse AI
-              </h1>
-              <p className="text-xs text-slate-500">
-                Founder Growth, Unit Economics &amp; GTM Decision Engine
-              </p>
-            </div>
-          </div>
 
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-800">
-              <Building2 className="h-3.5 w-3.5" />
-              Vertical: Industries
-            </span>
-            <button
-              type="button"
-              onClick={() => setShowLogicModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              <BookOpen className="h-3.5 w-3.5" />
-              Decision Rules &amp; Formulas
-            </button>
+            <div className="flex items-center gap-2.5">
+              <span className="hidden rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-300 sm:inline-flex sm:items-center sm:gap-1.5">
+                <Building2 className="h-3.5 w-3.5 text-emerald-400" />
+                Industries Vertical
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowLogicModal(true)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-800"
+              >
+                <BookOpen className="h-3.5 w-3.5 text-indigo-400" />
+                Decision Rules &amp; Formulas
+              </button>
+            </div>
           </div>
+        </div>
+
+        {/* Dedicated Top Navigation Tabs */}
+        <div className="border-t border-slate-800/80 bg-slate-900/90">
+          <nav
+            className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 py-2 sm:px-6"
+            aria-label="Primary Workspace Tabs"
+            role="tablist"
+          >
+            {navTabs.map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
+                    isActive
+                      ? "bg-white text-slate-950 shadow-xs"
+                      : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                  }`}
+                >
+                  {tab.icon}
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </nav>
         </div>
       </header>
 
-      {/* Main Content */}
+      {/* Active Startup Context Strip (Subtle status indicator on non-overview tabs) */}
+      {activeTab !== "overview" && (
+        <div className="border-b border-slate-200 bg-white">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs sm:px-6">
+            <div className="flex flex-wrap items-center gap-2 text-slate-600">
+              <span className="font-bold text-slate-900">{profile.startupName}</span>
+              <span>•</span>
+              <span>Budget: ₹{profile.monthlyBudget.toLocaleString("en-IN")}/mo</span>
+              <span>•</span>
+              <span>
+                Readiness:{" "}
+                <strong className="text-indigo-700">{report.readinessScore}/100</strong>
+              </span>
+            </div>
+            <span className="text-[11px] font-medium text-slate-500">
+              Active Engine:{" "}
+              {strategy?.engineMode === "GEMINI_LIVE"
+                ? "Gemini 2.5 Flash + Rule Engine"
+                : "Deterministic Rule Engine"}
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Main Focused Tab Content */}
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
         {apiError && (
           <div
@@ -113,9 +217,16 @@ export default function HomePage() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Left Column: Inputs */}
-          <div className="lg:col-span-5">
+        {activeTab === "overview" && (
+          <OverviewSection
+            onGoToInputs={() => setActiveTab("inputs")}
+            onQuickStartPreset={handleQuickStartFromOverview}
+            onGoToTab={(tab) => setActiveTab(tab)}
+          />
+        )}
+
+        {activeTab === "inputs" && (
+          <div className="mx-auto max-w-3xl">
             <StartupProfileForm
               profile={profile}
               fieldErrors={fieldErrors}
@@ -125,24 +236,28 @@ export default function HomePage() {
               onSubmit={handleSubmit}
             />
           </div>
+        )}
 
-          {/* Right Column: Decision Engine + Execution Tools */}
-          <div className="space-y-6 lg:col-span-7">
-            <DecisionDashboard report={report} engineMode={strategy?.engineMode} />
+        {activeTab === "economics" && (
+          <DecisionDashboard report={report} engineMode={strategy?.engineMode} />
+        )}
 
-            {strategy ? (
-              <ExecutionWorkspace
-                profile={profile}
-                report={report}
-                strategy={strategy}
-              />
-            ) : (
-              <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
-                Generating your 7-day execution plan and growth toolkit...
-              </div>
-            )}
-          </div>
-        </div>
+        {(activeTab === "calendar" ||
+          activeTab === "scorer" ||
+          activeTab === "simulator_utm") &&
+          (strategy ? (
+            <ExecutionWorkspace
+              key={profile.startupName}
+              section={activeTab}
+              profile={profile}
+              report={report}
+              strategy={strategy}
+            />
+          ) : (
+            <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
+              Loading your execution strategy...
+            </div>
+          ))}
       </main>
 
       {/* Underlying Rules Modal */}
