@@ -663,7 +663,7 @@ export function buildFallbackChatReply(
   return {
     engineMode: "DETERMINISTIC_FALLBACK",
     engineReason: reason,
-    answer: `${startupCtx}I'm PulseBot, your LaunchPulse AI growth guide. Ask me how to grow your business, what CAC/LTV or Break-Even mean, why Paid Ads get blocked, how to fix funnel leaks, or how any tab works!`,
+    answer: `${startupCtx}I'm PulseBot, your LaunchPulse AI growth guide. Ask a question anytime!`,
   };
 }
 

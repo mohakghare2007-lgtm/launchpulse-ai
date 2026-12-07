@@ -96,7 +96,7 @@ export function PulseBotWidget({ profile, report }: PulseBotWidgetProps) {
     {
       id: "welcome",
       sender: "bot",
-      text: `Hi! I'm PulseBot, your LaunchPulse AI growth guide. Ask me about CAC, 3:1 LTV:CAC, Break-Even orders, rule guardrails, UTM links, or your ${profile.startupName} plan.`,
+      text: "Hi! I'm PulseBot, your LaunchPulse AI growth guide. Ask a question anytime!",
     },
   ]);
   const endRef = useRef<HTMLDivElement | null>(null);
@@ -285,7 +285,7 @@ export function PulseBotWidget({ profile, report }: PulseBotWidgetProps) {
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask about CAC, rules, tabs, strategy..."
+              placeholder="Ask question..."
               className="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
             />
             <button
