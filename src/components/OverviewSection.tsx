@@ -10,6 +10,11 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { STARTUP_PRESETS, type FounderProfileInput } from "@/lib/validation";
+import {
+  FunnelDiagnosticVisual,
+  GtmExecutionVisual,
+  UnitEconomicsVisual,
+} from "@/components/OverviewVisuals";
 
 interface OverviewSectionProps {
   onGoToInputs: () => void;
@@ -84,11 +89,7 @@ export function OverviewSection({
 
           <div className="lg:col-span-5">
             <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-950 shadow-md">
-              <img
-                src="/visuals/unit-economics.svg"
-                alt="LaunchPulse AI Unit Economics and 3:1 LTV:CAC Guardrail Preview"
-                className="h-auto w-full object-cover"
-              />
+              <UnitEconomicsVisual className="h-auto w-full" />
             </div>
           </div>
         </div>
@@ -97,11 +98,9 @@ export function OverviewSection({
       {/* Core Capabilities & Product Visuals */}
       <section className="grid grid-cols-1 gap-6 md:grid-cols-3">
         <div className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <img
-            src="/visuals/unit-economics.svg"
-            alt="Unit Economics and Paid Ad Threshold Guardrails"
-            className="h-44 w-full border-b border-slate-100 bg-slate-950 object-cover"
-          />
+          <div className="border-b border-slate-100 bg-slate-950">
+            <UnitEconomicsVisual className="h-44 w-full" />
+          </div>
           <div className="flex flex-1 flex-col justify-between p-5">
             <div>
               <div className="mb-1.5 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-700">
@@ -126,11 +125,9 @@ export function OverviewSection({
         </div>
 
         <div className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <img
-            src="/visuals/funnel-diagnostic.svg"
-            alt="Funnel Bottleneck Diagnostic Visualization"
-            className="h-44 w-full border-b border-slate-100 bg-slate-950 object-cover"
-          />
+          <div className="border-b border-slate-100 bg-slate-950">
+            <FunnelDiagnosticVisual className="h-44 w-full" />
+          </div>
           <div className="flex flex-1 flex-col justify-between p-5">
             <div>
               <div className="mb-1.5 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-700">
@@ -155,11 +152,9 @@ export function OverviewSection({
         </div>
 
         <div className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <img
-            src="/visuals/gtm-execution.svg"
-            alt="7-Day Action Calendar and Ad Copy Scorer Preview"
-            className="h-44 w-full border-b border-slate-100 bg-slate-950 object-cover"
-          />
+          <div className="border-b border-slate-100 bg-slate-950">
+            <GtmExecutionVisual className="h-44 w-full" />
+          </div>
           <div className="flex flex-1 flex-col justify-between p-5">
             <div>
               <div className="mb-1.5 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-700">
