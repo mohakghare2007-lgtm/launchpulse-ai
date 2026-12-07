@@ -125,6 +125,17 @@ export const CritiqueRequestSchema = z.object({
 
 export type CritiqueRequestInput = z.infer<typeof CritiqueRequestSchema>;
 
+export const ChatRequestSchema = z.object({
+  question: z
+    .string()
+    .trim()
+    .min(2, "Please enter a question (at least 2 characters)")
+    .max(600, "Question must be under 600 characters"),
+  profile: FounderProfileSchema.optional(),
+});
+
+export type ChatRequestInput = z.infer<typeof ChatRequestSchema>;
+
 export interface StartupPreset {
   id: string;
   label: string;

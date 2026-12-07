@@ -16,6 +16,7 @@ import {
 import { DecisionDashboard } from "@/components/DecisionDashboard";
 import { ExecutionWorkspace } from "@/components/ExecutionWorkspace";
 import { OverviewSection } from "@/components/OverviewSection";
+import { PulseBotWidget } from "@/components/PulseBotWidget";
 import { StartupProfileForm } from "@/components/StartupProfileForm";
 import { runDecisionEngine, type DecisionReport } from "@/lib/decision-engine";
 import type { GeneratedStrategy } from "@/lib/utm";
@@ -318,6 +319,9 @@ export default function HomePage() {
           </span>
         </div>
       </footer>
+
+      {/* Bottom-Right AI Growth Chatbot */}
+      <PulseBotWidget profile={profile} report={report} />
 
       {/* Underlying Rules Modal */}
       {showLogicModal && (

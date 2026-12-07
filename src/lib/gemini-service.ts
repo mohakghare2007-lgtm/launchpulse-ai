@@ -517,3 +517,137 @@ Score honestly (do NOT inflate scores for weak drafts) and return ONLY valid JSO
     whyItWorksBetter: parsed.whyItWorksBetter || "Sharper hook, persona targeting, and explicit CTA.",
   };
 }
+
+export interface ChatReply {
+  engineMode: "GEMINI_LIVE" | "DETERMINISTIC_FALLBACK";
+  engineReason: string;
+  answer: string;
+}
+
+export function buildFallbackChatReply(
+  question: string,
+  profile?: FounderProfileInput,
+  report?: DecisionReport,
+  reason = "Built-in Knowledge Assistant"
+): ChatReply {
+  const q = question.toLowerCase();
+  const startupCtx =
+    profile && report
+      ? `For ${profile.startupName} (Budget ₹${profile.monthlyBudget.toLocaleString("en-IN")}/mo, Max Safe CAC ₹${report.unitEconomics.maxAffordableCac}, Readiness ${report.readinessScore}/100): `
+      : "";
+
+  if (/\b(cac|ltv|3:1|unit economics|margin|break[- ]?even)\b/i.test(q)) {
+    const details =
+      report && profile
+        ? `Right now for ${profile.startupName}, Gross Profit per order is ₹${report.unitEconomics.grossProfitPerOrder}, Annual LTV is ₹${report.unitEconomics.annualLtv}, Max Safe CAC (LTV / 3) is ₹${report.unitEconomics.maxAffordableCac}, and Break-Even Orders is ${report.unitEconomics.breakEvenOrders}/month.`
+        : "Max Safe CAC = (Price × Gross Margin % × Repeat Orders/Yr) / 3, ensuring at least a 3:1 LTV:CAC ratio.";
+    return {
+      engineMode: "DETERMINISTIC_FALLBACK",
+      engineReason: reason,
+      answer: `${startupCtx}${details} Break-even orders tell you how many sales per month cover your marketing spend.`,
+    };
+  }
+
+  if (/\b(block|paid ads?|8000|8,000|guardrail|rule|prelaunch|pre-launch|budget)\b/i.test(q)) {
+    const triggered =
+      report && report.guardrailsTriggered.length > 0
+        ? `Triggered rules on your current plan: ${report.guardrailsTriggered.map((g) => `${g.code} (${g.title})`).join("; ")}.`
+        : "Our 5 guardrails block paid ads below ₹8,000/mo (RULE_MIN_PAID_BUDGET) or during Idea/Pre-Launch (RULE_PRELAUNCH_NO_ADS) so small capital goes to Organic Reels, WhatsApp, and Micro-Creators instead.";
+    return {
+      engineMode: "DETERMINISTIC_FALLBACK",
+      engineReason: reason,
+      answer: `${startupCtx}${triggered}`,
+    };
+  }
+
+  if (/\b(funnel|bottleneck|conversion|lead|visitor|close|leak|readiness)\b/i.test(q)) {
+    const diag = report
+      ? `Your funnel shows ${report.funnelDiagnosis.visitToLeadPct}% Visit-to-Lead and ${report.funnelDiagnosis.leadToCustomerPct}% Lead-to-Close. Diagnosis: ${report.funnelDiagnosis.headline}. ${report.funnelDiagnosis.actionDirective}`
+      : "LaunchPulse AI checks Visit-to-Lead (<3% = Offer Trust Leak) and Lead-to-Close (<15% = Sales Follow-Up Leak) before recommending paid scaling.";
+    return {
+      engineMode: "DETERMINISTIC_FALLBACK",
+      engineReason: reason,
+      answer: `${startupCtx}${diag}`,
+    };
+  }
+
+  if (/\b(utm|track|link|simulator|what[- ]?if|roi|export|csv|markdown)\b/i.test(q)) {
+    return {
+      engineMode: "DETERMINISTIC_FALLBACK",
+      engineReason: reason,
+      answer:
+        "UTM parameters (utm_source, utm_medium, utm_campaign, utm_content) tag your links so you know which social channel actually drove sales. Use the 'ROI Simulator & UTM' tab to test conversion lifts with sliders and generate tracked links, or export your 7-day calendar as Markdown/CSV in '7-Day Execution Plan'.",
+    };
+  }
+
+  if (/\b(score|scorer|copy|pitch|caption|ad|rewrite|tab|how|what does|launchpulse|pulsebot)\b/i.test(q)) {
+    return {
+      engineMode: "DETERMINISTIC_FALLBACK",
+      engineReason: reason,
+      answer:
+        "LaunchPulse AI has 6 tabs: (1) Overview, (2) Business & Funnel Inputs, (3) Rule-Engine & Channel Allocation (unit economics + 100% channel split), (4) 7-Day Execution Plan (daily hooks/CTAs + .md/.csv export), (5) Ad / Pitch Scorer (grades Hook, Clarity, Persona Fit, and CTA out of 100 + rewrites), and (6) ROI Simulator & UTM Builder.",
+    };
+  }
+
+  return {
+    engineMode: "DETERMINISTIC_FALLBACK",
+    engineReason: reason,
+    answer: `${startupCtx}I'm PulseBot, your LaunchPulse AI growth guide. Ask me about CAC, LTV (3:1 guardrail), Break-Even orders, why Paid Ads get blocked (<₹8,000 or Pre-Launch), Funnel leaks, UTM links, or how any tab on LaunchPulse AI works!`,
+  };
+}
+
+export async function answerFounderQuestion(
+  question: string,
+  profile?: FounderProfileInput,
+  report?: DecisionReport
+): Promise<ChatReply> {
+  const cleanQuestion = sanitizeUserText(question, 600);
+  const client = getGeminiClient();
+  if (!client) {
+    return buildFallbackChatReply(cleanQuestion, profile, report, "GEMINI_API_KEY not set");
+  }
+
+  const contextBlock =
+    profile && report
+      ? `ACTIVE STARTUP CONTEXT ON SCREEN:
+- Startup: ${sanitizeUserText(profile.startupName, 80)} (${profile.businessModel}, ${profile.stage})
+- Offer: ${sanitizeUserText(profile.tagline, 200)}
+- Target Audience: ${sanitizeUserText(profile.targetAudience, 160)}
+- Monthly Budget: ₹${profile.monthlyBudget} | Price: ₹${profile.productPrice} | Margin: ${profile.grossMarginPct}%
+- GTM Readiness Score: ${report.readinessScore}/100 (${report.unitEconomics.healthStatus})
+- Gross Profit/Order: ₹${report.unitEconomics.grossProfitPerOrder} | Annual LTV: ₹${report.unitEconomics.annualLtv} | Max Safe CAC (3:1): ₹${report.unitEconomics.maxAffordableCac} | Blended CAC: ₹${report.unitEconomics.estimatedBlendedCac} | Break-Even Orders: ${report.unitEconomics.breakEvenOrders}/mo
+- Funnel: ${report.funnelDiagnosis.visitToLeadPct}% Visit-to-Lead, ${report.funnelDiagnosis.leadToCustomerPct}% Lead-to-Close (${report.funnelDiagnosis.headline})
+- Top Channel: ${report.channelAllocations[0]?.name} (${report.channelAllocations[0]?.sharePct}%)
+- Triggered Guardrails: ${report.guardrailsTriggered.map((g) => g.code).join(", ") || "None"}`
+      : "No custom startup context supplied; answer using LaunchPulse AI platform documentation.";
+
+  const prompt = `You are PulseBot, the friendly yet sharp executive AI assistant inside LaunchPulse AI (Industries Vertical — Build Smarter Ecosystems).
+You know EVERYTHING about LaunchPulse AI and all business/growth terminology used in the app:
+- Tabs: Overview, Business & Funnel Inputs, Rule-Engine & Channel Allocation, 7-Day Execution Plan (with .md & .csv export), Ad / Pitch Scorer (Hook/Clarity/Persona/CTA out of 25 each), ROI Simulator & UTM Builder.
+- Formulas: Gross Profit = Price * Margin%; Annual LTV = Gross Profit * Repeat Orders/Yr; Max Safe CAC = Annual LTV / 3 (3:1 LTV:CAC guardrail); Break-Even Orders = ceil(Budget / Gross Profit).
+- Guardrail Rules: RULE_PRELAUNCH_NO_ADS (0% paid ads in Idea/Pre-Launch), RULE_MIN_PAID_BUDGET (blocks Meta & Google Ads below ₹8,000/mo), RULE_LOW_CAC_CEILING (caps high-CPC ads if Max CAC < ₹250), RULE_FIX_LEAK_BEFORE_SCALE (throttles ads if Visit-to-Lead < 3% or Lead-to-Close < 15%), RULE_UNIT_ECONOMICS_RISK (warns if Blended CAC > 1.15x Max Safe CAC).
+- Marketing terms: CAC, LTV, UTM parameters (source/medium/campaign/content), Visit-to-Lead %, Lead-to-Close %, B2B SaaS vs D2C vs Local Service vs EdTech.
+
+${contextBlock}
+
+USER QUESTION:
+"""
+${cleanQuestion}
+"""
+
+Answer clearly, concisely (2-5 sentences), accurately grounded in the numbers/rules above, and return ONLY valid JSON:
+{
+  "answer": "helpful concise reply"
+}`;
+
+  const outcome = await callGeminiJson<{ answer?: string }>(client, prompt, 0.35);
+  if (!outcome.data?.answer) {
+    return buildFallbackChatReply(cleanQuestion, profile, report, outcome.reason);
+  }
+
+  return {
+    engineMode: "GEMINI_LIVE",
+    engineReason: outcome.reason,
+    answer: outcome.data.answer.trim(),
+  };
+}

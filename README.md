@@ -79,6 +79,7 @@ Millions of first-time founders, college-campus D2C brands, and small Indian MSM
 3. **7-Day Execution Calendar + Exports:** Copy ready-to-post hooks, bodies, and CTAs by day, or export the full brief as **Markdown (`.md`)** or **CSV (`.csv`)**.
 4. **Ad / Pitch Copy Scorer:** Paste any draft social post, cold DM, or ad copy to score Hook, Clarity, Persona Fit, and CTA Power (0–100) and receive an improved rewrite.
 5. **What-If ROI Simulator & UTM Builder:** Drag sliders to model conversion lifts and budgets in real time, and generate clean tracked UTM URLs.
+6. **PulseBot Growth AI Assistant (`/api/chat`):** Bottom-right circular business-robot assistant that answers questions about LaunchPulse AI tabs, business metrics (`CAC`, `LTV`, `Break-Even`, `UTM`), guardrail rules, and the user's active startup numbers.
 
 ---
 

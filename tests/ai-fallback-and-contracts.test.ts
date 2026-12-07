@@ -2,13 +2,15 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { runDecisionEngine } from "../src/lib/decision-engine.ts";
 import {
+  answerFounderQuestion,
+  buildFallbackChatReply,
   buildFallbackCritique,
   buildFallbackStrategy,
   generateContextAwareStrategy,
   probeGeminiHealth,
 } from "../src/lib/gemini-service.ts";
 import { strategyToMarkdown } from "../src/lib/utm.ts";
-import { STARTUP_PRESETS } from "../src/lib/validation.ts";
+import { ChatRequestSchema, STARTUP_PRESETS } from "../src/lib/validation.ts";
 
 test("Fallback strategy produces 7 grounded days referencing active channels", () => {
   const profile = STARTUP_PRESETS[0].data;
@@ -99,4 +101,38 @@ test("Rule engine produces consistent funnel warning when leads exceed visitors"
 
   assert.ok(report.funnelDiagnosis.consistencyWarning !== null);
   assert.ok(report.guardrailsTriggered.some((g) => g.code === "RULE_FUNNEL_CONSISTENCY"));
+});
+
+test("PulseBot fallback answers unit economics and guardrail questions using startup context", () => {
+  const profile = STARTUP_PRESETS[0].data;
+  const report = runDecisionEngine(profile);
+
+  const cacReply = buildFallbackChatReply("What is my 3:1 LTV:CAC and break-even?", profile, report);
+  assert.ok(cacReply.answer.includes(profile.startupName));
+  assert.ok(cacReply.answer.includes(`₹${report.unitEconomics.maxAffordableCac}`));
+
+  const adsReply = buildFallbackChatReply("Why are paid ads blocked?", profile, report);
+  assert.ok(adsReply.answer.includes("RULE_MIN_PAID_BUDGET"));
+});
+
+test("answerFounderQuestion falls back cleanly when GEMINI_API_KEY is unset", async () => {
+  const prevKey = process.env.GEMINI_API_KEY;
+  delete process.env.GEMINI_API_KEY;
+  try {
+    const profile = STARTUP_PRESETS[1].data;
+    const report = runDecisionEngine(profile);
+    const reply = await answerFounderQuestion("Explain UTM links", profile, report);
+    assert.equal(reply.engineMode, "DETERMINISTIC_FALLBACK");
+    assert.ok(reply.answer.toLowerCase().includes("utm"));
+  } finally {
+    if (prevKey !== undefined) process.env.GEMINI_API_KEY = prevKey;
+  }
+});
+
+test("ChatRequestSchema rejects empty or 1-char questions", () => {
+  assert.equal(ChatRequestSchema.safeParse({ question: "a" }).success, false);
+  assert.equal(
+    ChatRequestSchema.safeParse({ question: "What does CAC mean?" }).success,
+    true
+  );
 });
