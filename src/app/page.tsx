@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import {
+  Activity,
   BarChart3,
   BookOpen,
   Building2,
@@ -18,6 +19,7 @@ import { ExecutionWorkspace } from "@/components/ExecutionWorkspace";
 import { OverviewSection } from "@/components/OverviewSection";
 import { PulseBotWidget } from "@/components/PulseBotWidget";
 import { StartupProfileForm } from "@/components/StartupProfileForm";
+import { SurvivalBenchmarkPanel } from "@/components/SurvivalBenchmarkPanel";
 import { runDecisionEngine, type DecisionReport } from "@/lib/decision-engine";
 import type { GeneratedStrategy } from "@/lib/utm";
 import { STARTUP_PRESETS, type FounderProfileInput } from "@/lib/validation";
@@ -26,6 +28,7 @@ type MainTab =
   | "overview"
   | "inputs"
   | "economics"
+  | "survival"
   | "calendar"
   | "scorer"
   | "simulator_utm";
@@ -116,6 +119,11 @@ export default function HomePage() {
       id: "economics",
       label: "Rule-Engine & Channel Allocation",
       icon: <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />,
+    },
+    {
+      id: "survival",
+      label: "Survival & Competitors",
+      icon: <Activity className="h-3.5 w-3.5" aria-hidden="true" />,
     },
     {
       id: "calendar",
@@ -287,6 +295,14 @@ export default function HomePage() {
 
           {activeTab === "economics" && (
             <DecisionDashboard report={report} engineMode={strategy?.engineMode} />
+          )}
+
+          {activeTab === "survival" && (
+            <SurvivalBenchmarkPanel
+              key={`survival-${profile.startupName}`}
+              profile={profile}
+              report={report}
+            />
           )}
 
           {(activeTab === "calendar" ||

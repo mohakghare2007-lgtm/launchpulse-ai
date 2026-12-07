@@ -19,7 +19,9 @@ import {
 interface OverviewSectionProps {
   onGoToInputs: () => void;
   onQuickStartPreset: (presetData: FounderProfileInput) => void;
-  onGoToTab: (tab: "economics" | "calendar" | "scorer" | "simulator_utm") => void;
+  onGoToTab: (
+    tab: "economics" | "survival" | "calendar" | "scorer" | "simulator_utm"
+  ) => void;
 }
 
 export function OverviewSection({
@@ -132,21 +134,21 @@ export function OverviewSection({
             <div>
               <div className="mb-1.5 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-700">
                 <Layers className="h-4 w-4" />
-                Bottleneck Detection
+                Runway &amp; Competitive Edge
               </div>
               <h3 className="text-base font-bold text-slate-900">
-                Funnel Leak &amp; ROI Simulator
+                Survival Predictor &amp; Competitors
               </h3>
               <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                Pinpoints whether your startup is leaking at Top-of-Funnel Reach, Offer Trust (&lt;3%), or Sales Closing (&lt;15%), plus live What-If sliders.
+                Forecasts 3, 6 &amp; 12-month cash runway (Best, Normal, Worst cases), detects burn risks, and benchmarks your growth metrics against field competitors.
               </p>
             </div>
             <button
               type="button"
-              onClick={() => onGoToTab("simulator_utm")}
+              onClick={() => onGoToTab("survival")}
               className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-800"
             >
-              Open ROI Simulator &amp; UTM <ArrowRight className="h-3.5 w-3.5" />
+              Open Survival &amp; Competitors <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>

@@ -136,6 +136,30 @@ export const ChatRequestSchema = z.object({
 
 export type ChatRequestInput = z.infer<typeof ChatRequestSchema>;
 
+export const SurvivalRequestSchema = z.object({
+  profile: FounderProfileSchema,
+  cashOnHand: z.coerce
+    .number({ invalid_type_error: "Cash on hand must be a number" })
+    .min(0, "Cash on hand cannot be negative")
+    .max(500_000_000),
+  monthlyFixedCosts: z.coerce
+    .number({ invalid_type_error: "Fixed costs must be a number" })
+    .min(0, "Fixed costs cannot be negative")
+    .max(50_000_000),
+  monthlyGrowthRatePct: z.coerce
+    .number({ invalid_type_error: "Growth rate must be a number" })
+    .min(-30, "Monthly growth rate cannot be below -30%")
+    .max(100, "Monthly growth rate cannot exceed 100%"),
+  competitorsText: z
+    .string()
+    .trim()
+    .max(200, "Competitor list must be under 200 characters")
+    .optional()
+    .default(""),
+});
+
+export type SurvivalRequestInput = z.infer<typeof SurvivalRequestSchema>;
+
 export interface StartupPreset {
   id: string;
   label: string;

@@ -237,11 +237,6 @@ export function PulseBotWidget({ profile, report }: PulseBotWidgetProps) {
                   }`}
                 >
                   <p className="whitespace-pre-wrap">{m.text}</p>
-                  {m.engineLabel && (
-                    <span className="mt-1 block text-[10px] font-semibold text-emerald-700">
-                      {m.engineLabel} • Context: {report.readinessScore}/100
-                    </span>
-                  )}
                 </div>
               </div>
             ))}
