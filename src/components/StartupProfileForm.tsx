@@ -33,27 +33,30 @@ export function StartupProfileForm({
 
   const err = (name: keyof FounderProfileInput) => fieldErrors[name]?.[0];
 
+  const inputCls =
+    "w-full rounded-xl border border-cmd-border bg-cmd-bg px-3 py-2 text-xs text-cmd-text placeholder-cmd-muted focus:border-cmd-lime focus:outline-none";
+
   return (
     <form
       onSubmit={onSubmit}
-      className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+      className="rounded-2xl border border-cmd-border bg-cmd-card p-5"
       aria-label="Startup Growth Profile Form"
     >
       <div className="mb-4 flex items-center justify-between gap-2">
         <div>
-          <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-            <TrendingUp className="h-4 w-4 text-indigo-600" />
-            1. Business &amp; Funnel Inputs
+          <h2 className="flex items-center gap-2 text-base font-bold text-cmd-text">
+            <TrendingUp className="h-4 w-4 text-cmd-lime" />
+            Business &amp; Funnel Inputs
           </h2>
-          <p className="text-xs text-slate-500">
-            Load a preset or enter your startup numbers to run the rule engine.
+          <p className="text-xs text-cmd-muted">
+            Load a preset or enter startup telemetry to trigger rule verification.
           </p>
         </div>
       </div>
 
       {/* Preset Quick-Pick Pills */}
       <div className="mb-4">
-        <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+        <span className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-wider text-cmd-muted">
           Quick Startup Scenarios
         </span>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -66,12 +69,12 @@ export function StartupProfileForm({
                 onClick={() => onSelectPreset(preset.data)}
                 className={`rounded-xl border px-3 py-2 text-left transition ${
                   active
-                    ? "border-indigo-600 bg-indigo-50/70 text-indigo-950"
-                    : "border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-slate-100"
+                    ? "border-cmd-lime/60 bg-cmd-lime/10 text-cmd-lime"
+                    : "border-cmd-border bg-cmd-bg text-cmd-muted hover:border-cmd-text/30 hover:text-cmd-text"
                 }`}
               >
                 <div className="text-xs font-semibold">{preset.label}</div>
-                <div className="text-[11px] text-slate-500">{preset.badge}</div>
+                <div className="font-mono text-[10px] opacity-80">{preset.badge}</div>
               </button>
             );
           })}
@@ -81,7 +84,7 @@ export function StartupProfileForm({
       {/* Core Identity */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
-          <label htmlFor="startupName" className="mb-1 block text-xs font-semibold text-slate-700">
+          <label htmlFor="startupName" className="mb-1 block text-xs font-semibold text-cmd-text">
             Startup / Business Name *
           </label>
           <input
@@ -90,15 +93,15 @@ export function StartupProfileForm({
             value={profile.startupName}
             onChange={(e) => updateField("startupName", e.target.value)}
             placeholder="e.g. BeanSprint"
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+            className={inputCls}
           />
           {err("startupName") && (
-            <p className="mt-1 text-xs text-red-600">{err("startupName")}</p>
+            <p className="mt-1 text-xs text-cmd-danger">{err("startupName")}</p>
           )}
         </div>
 
         <div>
-          <label htmlFor="websiteUrl" className="mb-1 block text-xs font-semibold text-slate-700">
+          <label htmlFor="websiteUrl" className="mb-1 block text-xs font-semibold text-cmd-text">
             Website / Store URL (Optional)
           </label>
           <input
@@ -107,16 +110,16 @@ export function StartupProfileForm({
             value={profile.websiteUrl}
             onChange={(e) => updateField("websiteUrl", e.target.value)}
             placeholder="https://yourstartup.in"
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+            className={inputCls}
           />
           {err("websiteUrl") && (
-            <p className="mt-1 text-xs text-red-600">{err("websiteUrl")}</p>
+            <p className="mt-1 text-xs text-cmd-danger">{err("websiteUrl")}</p>
           )}
         </div>
       </div>
 
       <div className="mt-3">
-        <label htmlFor="tagline" className="mb-1 block text-xs font-semibold text-slate-700">
+        <label htmlFor="tagline" className="mb-1 block text-xs font-semibold text-cmd-text">
           What Do You Sell &amp; Why Does It Matter? *
         </label>
         <input
@@ -125,13 +128,13 @@ export function StartupProfileForm({
           value={profile.tagline}
           onChange={(e) => updateField("tagline", e.target.value)}
           placeholder="One-line product/service pitch..."
-          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+          className={inputCls}
         />
-        {err("tagline") && <p className="mt-1 text-xs text-red-600">{err("tagline")}</p>}
+        {err("tagline") && <p className="mt-1 text-xs text-cmd-danger">{err("tagline")}</p>}
       </div>
 
       <div className="mt-3">
-        <label htmlFor="targetAudience" className="mb-1 block text-xs font-semibold text-slate-700">
+        <label htmlFor="targetAudience" className="mb-1 block text-xs font-semibold text-cmd-text">
           Target Buyer Persona *
         </label>
         <input
@@ -140,17 +143,17 @@ export function StartupProfileForm({
           value={profile.targetAudience}
           onChange={(e) => updateField("targetAudience", e.target.value)}
           placeholder="e.g. College students in Pune, SME owners with 5-50 staff"
-          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+          className={inputCls}
         />
         {err("targetAudience") && (
-          <p className="mt-1 text-xs text-red-600">{err("targetAudience")}</p>
+          <p className="mt-1 text-xs text-cmd-danger">{err("targetAudience")}</p>
         )}
       </div>
 
       {/* Classification Selectors */}
       <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div>
-          <label htmlFor="businessModel" className="mb-1 block text-xs font-semibold text-slate-700">
+          <label htmlFor="businessModel" className="mb-1 block text-xs font-semibold text-cmd-text">
             Business Model
           </label>
           <select
@@ -159,7 +162,7 @@ export function StartupProfileForm({
             onChange={(e) =>
               updateField("businessModel", e.target.value as FounderProfileInput["businessModel"])
             }
-            className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
+            className={inputCls}
           >
             <option value="D2C_ECOMMERCE">D2C / E-Commerce</option>
             <option value="B2B_SAAS">B2B SaaS / Software</option>
@@ -169,7 +172,7 @@ export function StartupProfileForm({
         </div>
 
         <div>
-          <label htmlFor="stage" className="mb-1 block text-xs font-semibold text-slate-700">
+          <label htmlFor="stage" className="mb-1 block text-xs font-semibold text-cmd-text">
             Startup Stage
           </label>
           <select
@@ -178,7 +181,7 @@ export function StartupProfileForm({
             onChange={(e) =>
               updateField("stage", e.target.value as FounderProfileInput["stage"])
             }
-            className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
+            className={inputCls}
           >
             <option value="IDEA_PRELAUNCH">Idea / Pre-Launch</option>
             <option value="EARLY_TRACTION">Early Traction</option>
@@ -187,7 +190,7 @@ export function StartupProfileForm({
         </div>
 
         <div>
-          <label htmlFor="primaryGoal" className="mb-1 block text-xs font-semibold text-slate-700">
+          <label htmlFor="primaryGoal" className="mb-1 block text-xs font-semibold text-cmd-text">
             Primary Goal
           </label>
           <select
@@ -196,7 +199,7 @@ export function StartupProfileForm({
             onChange={(e) =>
               updateField("primaryGoal", e.target.value as FounderProfileInput["primaryGoal"])
             }
-            className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
+            className={inputCls}
           >
             <option value="FIRST_CUSTOMERS">First 100 Customers</option>
             <option value="LEAD_GENERATION">Inbound Leads / Demos</option>
@@ -207,13 +210,13 @@ export function StartupProfileForm({
       </div>
 
       {/* Unit Economics Numbers */}
-      <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
-        <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+      <div className="mt-4 rounded-xl border border-cmd-border bg-cmd-bg/60 p-3.5">
+        <span className="mb-2 block font-mono text-[10px] font-bold uppercase tracking-wider text-cmd-teal">
           Unit Economics &amp; Budget Guardrails
         </span>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div>
-            <label htmlFor="productPrice" className="mb-1 block text-[11px] font-semibold text-slate-700">
+            <label htmlFor="productPrice" className="mb-1 block text-[11px] font-semibold text-cmd-muted">
               Price (₹)
             </label>
             <input
@@ -222,15 +225,15 @@ export function StartupProfileForm({
               min={1}
               value={profile.productPrice}
               onChange={(e) => updateField("productPrice", Number(e.target.value))}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
+              className={`${inputCls} font-mono`}
             />
             {err("productPrice") && (
-              <p className="mt-1 text-[11px] text-red-600">{err("productPrice")}</p>
+              <p className="mt-1 text-[11px] text-cmd-danger">{err("productPrice")}</p>
             )}
           </div>
 
           <div>
-            <label htmlFor="grossMarginPct" className="mb-1 block text-[11px] font-semibold text-slate-700">
+            <label htmlFor="grossMarginPct" className="mb-1 block text-[11px] font-semibold text-cmd-muted">
               Gross Margin (%)
             </label>
             <input
@@ -240,15 +243,15 @@ export function StartupProfileForm({
               max={95}
               value={profile.grossMarginPct}
               onChange={(e) => updateField("grossMarginPct", Number(e.target.value))}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
+              className={`${inputCls} font-mono`}
             />
             {err("grossMarginPct") && (
-              <p className="mt-1 text-[11px] text-red-600">{err("grossMarginPct")}</p>
+              <p className="mt-1 text-[11px] text-cmd-danger">{err("grossMarginPct")}</p>
             )}
           </div>
 
           <div>
-            <label htmlFor="repeatOrdersPerYear" className="mb-1 block text-[11px] font-semibold text-slate-700">
+            <label htmlFor="repeatOrdersPerYear" className="mb-1 block text-[11px] font-semibold text-cmd-muted">
               Orders / Yr / Buyer
             </label>
             <input
@@ -258,15 +261,15 @@ export function StartupProfileForm({
               max={52}
               value={profile.repeatOrdersPerYear}
               onChange={(e) => updateField("repeatOrdersPerYear", Number(e.target.value))}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
+              className={`${inputCls} font-mono`}
             />
             {err("repeatOrdersPerYear") && (
-              <p className="mt-1 text-[11px] text-red-600">{err("repeatOrdersPerYear")}</p>
+              <p className="mt-1 text-[11px] text-cmd-danger">{err("repeatOrdersPerYear")}</p>
             )}
           </div>
 
           <div>
-            <label htmlFor="monthlyBudget" className="mb-1 block text-[11px] font-semibold text-slate-700">
+            <label htmlFor="monthlyBudget" className="mb-1 block text-[11px] font-semibold text-cmd-muted">
               Monthly Budget (₹)
             </label>
             <input
@@ -275,23 +278,23 @@ export function StartupProfileForm({
               min={0}
               value={profile.monthlyBudget}
               onChange={(e) => updateField("monthlyBudget", Number(e.target.value))}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
+              className={`${inputCls} font-mono`}
             />
             {err("monthlyBudget") && (
-              <p className="mt-1 text-[11px] text-red-600">{err("monthlyBudget")}</p>
+              <p className="mt-1 text-[11px] text-cmd-danger">{err("monthlyBudget")}</p>
             )}
           </div>
         </div>
       </div>
 
       {/* Funnel Metrics */}
-      <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
-        <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+      <div className="mt-3 rounded-xl border border-cmd-border bg-cmd-bg/60 p-3.5">
+        <span className="mb-2 block font-mono text-[10px] font-bold uppercase tracking-wider text-cmd-teal">
           Current Monthly Funnel (Enter 0 if Pre-Launch)
         </span>
         <div className="grid grid-cols-3 gap-3">
           <div>
-            <label htmlFor="monthlyVisitors" className="mb-1 block text-[11px] font-semibold text-slate-700">
+            <label htmlFor="monthlyVisitors" className="mb-1 block text-[11px] font-semibold text-cmd-muted">
               Visitors / Views
             </label>
             <input
@@ -300,15 +303,15 @@ export function StartupProfileForm({
               min={0}
               value={profile.monthlyVisitors}
               onChange={(e) => updateField("monthlyVisitors", Number(e.target.value))}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
+              className={`${inputCls} font-mono`}
             />
             {err("monthlyVisitors") && (
-              <p className="mt-1 text-[11px] text-red-600">{err("monthlyVisitors")}</p>
+              <p className="mt-1 text-[11px] text-cmd-danger">{err("monthlyVisitors")}</p>
             )}
           </div>
 
           <div>
-            <label htmlFor="monthlyLeads" className="mb-1 block text-[11px] font-semibold text-slate-700">
+            <label htmlFor="monthlyLeads" className="mb-1 block text-[11px] font-semibold text-cmd-muted">
               Leads / Inquiries
             </label>
             <input
@@ -317,15 +320,15 @@ export function StartupProfileForm({
               min={0}
               value={profile.monthlyLeads}
               onChange={(e) => updateField("monthlyLeads", Number(e.target.value))}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
+              className={`${inputCls} font-mono`}
             />
             {err("monthlyLeads") && (
-              <p className="mt-1 text-[11px] text-red-600">{err("monthlyLeads")}</p>
+              <p className="mt-1 text-[11px] text-cmd-danger">{err("monthlyLeads")}</p>
             )}
           </div>
 
           <div>
-            <label htmlFor="monthlyCustomers" className="mb-1 block text-[11px] font-semibold text-slate-700">
+            <label htmlFor="monthlyCustomers" className="mb-1 block text-[11px] font-semibold text-cmd-muted">
               Paid Customers
             </label>
             <input
@@ -334,10 +337,10 @@ export function StartupProfileForm({
               min={0}
               value={profile.monthlyCustomers}
               onChange={(e) => updateField("monthlyCustomers", Number(e.target.value))}
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
+              className={`${inputCls} font-mono`}
             />
             {err("monthlyCustomers") && (
-              <p className="mt-1 text-[11px] text-red-600">{err("monthlyCustomers")}</p>
+              <p className="mt-1 text-[11px] text-cmd-danger">{err("monthlyCustomers")}</p>
             )}
           </div>
         </div>
@@ -346,7 +349,7 @@ export function StartupProfileForm({
       <button
         type="submit"
         disabled={isSubmitting}
-        className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+        className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-cmd-lime px-4 py-3 text-xs font-bold text-[#090D12] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isSubmitting ? (
           <>

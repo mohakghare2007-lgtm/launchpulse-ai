@@ -190,21 +190,21 @@ export function PulseBotWidget({ profile, report }: PulseBotWidgetProps) {
           role="dialog"
           aria-modal="false"
           aria-label="PulseBot Growth AI Assistant"
-          className="flex h-[470px] w-[min(92vw,370px)] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+          className="flex h-[470px] w-[min(92vw,370px)] flex-col overflow-hidden rounded-2xl border border-cmd-border bg-cmd-card shadow-2xl"
         >
           {/* Bot Header */}
-          <div className="flex items-center justify-between bg-slate-950 px-4 py-3 text-white">
+          <div className="flex items-center justify-between border-b border-cmd-border bg-cmd-sidebar px-4 py-3 text-cmd-text">
             <div className="flex items-center gap-2.5">
               <BusinessRobotAvatar sizeClass="h-9 w-9" />
               <div>
                 <div className="flex items-center gap-1.5 text-sm font-extrabold">
                   <span>PulseBot</span>
                   <span
-                    className="inline-block h-2 w-2 rounded-full bg-emerald-400"
+                    className="inline-block h-2 w-2 rounded-full bg-cmd-lime"
                     title="Online"
                   />
                 </div>
-                <p className="text-[11px] text-slate-300">
+                <p className="text-[11px] text-cmd-muted">
                   Growth &amp; Business AI ({profile.startupName})
                 </p>
               </div>
@@ -213,7 +213,7 @@ export function PulseBotWidget({ profile, report }: PulseBotWidgetProps) {
               type="button"
               onClick={() => setIsOpen(false)}
               aria-label="Close PulseBot chat"
-              className="rounded-lg p-1 text-slate-300 hover:bg-slate-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+              className="rounded-lg p-1 text-cmd-muted hover:bg-cmd-bg hover:text-cmd-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cmd-lime"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -221,7 +221,7 @@ export function PulseBotWidget({ profile, report }: PulseBotWidgetProps) {
 
           {/* Messages */}
           <div
-            className="flex-1 space-y-3 overflow-y-auto bg-slate-50 p-3.5"
+            className="flex-1 space-y-3 overflow-y-auto bg-cmd-bg p-3.5"
             aria-live="polite"
           >
             {messages.map((m) => (
@@ -230,10 +230,10 @@ export function PulseBotWidget({ profile, report }: PulseBotWidgetProps) {
                 className={`flex ${m.sender === "user" ? "justify-end" : "justify-start"}`}
               >
                 <div
-                  className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed shadow-xs ${
+                  className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
                     m.sender === "user"
-                      ? "rounded-br-sm bg-indigo-600 text-white"
-                      : "rounded-bl-sm border border-slate-200 bg-white text-slate-800"
+                      ? "rounded-br-sm bg-cmd-lime font-medium text-[#090D12]"
+                      : "rounded-bl-sm border border-cmd-border bg-cmd-card text-cmd-text"
                   }`}
                 >
                   <p className="whitespace-pre-wrap">{m.text}</p>
@@ -243,8 +243,8 @@ export function PulseBotWidget({ profile, report }: PulseBotWidgetProps) {
 
             {isLoading && (
               <div className="flex justify-start">
-                <div className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-3.5 py-2 text-xs text-slate-500">
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-indigo-600" aria-hidden="true" />
+                <div className="inline-flex items-center gap-2 rounded-2xl border border-cmd-border bg-cmd-card px-3.5 py-2 text-xs text-cmd-muted">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-cmd-lime" aria-hidden="true" />
                   PulseBot is analyzing...
                 </div>
               </div>
@@ -253,14 +253,14 @@ export function PulseBotWidget({ profile, report }: PulseBotWidgetProps) {
           </div>
 
           {/* Quick Starter Prompts */}
-          <div className="flex gap-1.5 overflow-x-auto border-t border-slate-100 bg-white px-3 py-2">
+          <div className="flex gap-1.5 overflow-x-auto border-t border-cmd-border bg-cmd-card px-3 py-2">
             {STARTER_QUESTIONS.map((q) => (
               <button
                 key={q}
                 type="button"
                 onClick={() => void sendQuestion(q)}
                 disabled={isLoading}
-                className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-800"
+                className="shrink-0 rounded-full border border-cmd-border bg-cmd-bg px-2.5 py-1 text-[11px] font-semibold text-cmd-muted transition hover:border-cmd-lime/50 hover:text-cmd-lime"
               >
                 {q}
               </button>
@@ -270,7 +270,7 @@ export function PulseBotWidget({ profile, report }: PulseBotWidgetProps) {
           {/* Input Box */}
           <form
             onSubmit={handleSubmit}
-            className="flex items-center gap-2 border-t border-slate-200 bg-white p-2.5"
+            className="flex items-center gap-2 border-t border-cmd-border bg-cmd-card p-2.5"
           >
             <label htmlFor="pulsebot-input" className="sr-only">
               Ask PulseBot a question about LaunchPulse AI or business terms
@@ -281,13 +281,13 @@ export function PulseBotWidget({ profile, report }: PulseBotWidgetProps) {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask question..."
-              className="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+              className="flex-1 rounded-xl border border-cmd-border bg-cmd-bg px-3 py-2 text-xs text-cmd-text placeholder-cmd-muted focus:border-cmd-lime focus:outline-none"
             />
             <button
               type="submit"
               disabled={isLoading || input.trim().length < 2}
               aria-label="Send message to PulseBot"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white transition hover:bg-indigo-600 disabled:opacity-50"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-cmd-lime text-[#090D12] transition hover:brightness-105 disabled:opacity-50"
             >
               <Send className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -301,20 +301,20 @@ export function PulseBotWidget({ profile, report }: PulseBotWidgetProps) {
         onClick={() => setIsOpen((prev) => !prev)}
         aria-expanded={isOpen}
         aria-label={isOpen ? "Minimize PulseBot chat" : "Open PulseBot AI Assistant"}
-        className="group flex items-center gap-2.5 rounded-full border border-slate-700 bg-slate-950 p-1.5 pr-4 text-left text-white shadow-xl transition hover:scale-[1.02] hover:border-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+        className="group flex items-center gap-2.5 rounded-full border border-cmd-border bg-cmd-sidebar p-1.5 pr-4 text-left text-cmd-text shadow-xl transition hover:scale-[1.02] hover:border-cmd-lime/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cmd-lime"
       >
         <div className="relative rounded-full">
           <BusinessRobotAvatar sizeClass="h-11 w-11" />
           <span
             aria-hidden="true"
-            className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-slate-950 bg-emerald-400"
+            className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-cmd-sidebar bg-cmd-lime"
           />
         </div>
         <div className="leading-tight">
-          <div className="text-xs font-extrabold tracking-tight text-white">
+          <div className="text-xs font-extrabold tracking-tight text-cmd-text">
             PulseBot
           </div>
-          <div className="text-[10px] font-medium text-emerald-300">
+          <div className="font-mono text-[10px] font-medium text-cmd-lime">
             {isOpen ? "Minimize" : "Ask Growth AI"}
           </div>
         </div>

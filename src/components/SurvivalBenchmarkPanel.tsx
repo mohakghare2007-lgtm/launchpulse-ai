@@ -22,6 +22,7 @@ import type { FounderProfileInput } from "@/lib/validation";
 interface SurvivalBenchmarkPanelProps {
   profile: FounderProfileInput;
   report: DecisionReport;
+  mode?: "both" | "survival" | "competitor";
 }
 
 function RunwayTrajectoryChart({
@@ -62,20 +63,20 @@ function RunwayTrajectoryChart({
   const zeroY = padY + ((maxVal - 0) / range) * plotH;
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-950 p-4 text-white">
+    <div className="overflow-hidden rounded-xl border border-cmd-border bg-[#090D12] p-4 text-[#F3F6FA]">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span className="font-bold text-slate-200">
+        <span className="font-mono font-bold text-[#F3F6FA]">
           12-Month Cash Runway Trajectory (₹)
         </span>
-        <div className="flex flex-wrap items-center gap-3 text-[11px]">
-          <span className="inline-flex items-center gap-1 text-emerald-400">
-            <span className="h-2 w-2 rounded-full bg-emerald-400" /> Best Case
+        <div className="flex flex-wrap items-center gap-3 font-mono text-[11px]">
+          <span className="inline-flex items-center gap-1 text-[#B7F36B]">
+            <span className="h-2 w-2 rounded-full bg-[#B7F36B]" /> Best Case
           </span>
-          <span className="inline-flex items-center gap-1 text-indigo-400">
-            <span className="h-2 w-2 rounded-full bg-indigo-400" /> Normal Case
+          <span className="inline-flex items-center gap-1 text-[#38D9B5]">
+            <span className="h-2 w-2 rounded-full bg-[#38D9B5]" /> Normal Case
           </span>
-          <span className="inline-flex items-center gap-1 text-rose-400">
-            <span className="h-2 w-2 rounded-full bg-rose-400" /> Worst Case
+          <span className="inline-flex items-center gap-1 text-[#FF647C]">
+            <span className="h-2 w-2 rounded-full bg-[#FF647C]" /> Worst Case
           </span>
         </div>
       </div>
@@ -86,41 +87,38 @@ function RunwayTrajectoryChart({
         role="img"
         aria-label="12-month Best, Normal, and Worst case cash runway forecast chart"
       >
-        {/* Zero cash baseline */}
         <line
           x1={padX}
           y1={zeroY}
           x2={width - padX}
           y2={zeroY}
-          stroke="#475569"
+          stroke="#334155"
           strokeDasharray="4 4"
           strokeWidth="1"
         />
-        <text x="6" y={zeroY + 4} fill="#94A3B8" fontSize="9" fontFamily="system-ui">
+        <text x="6" y={zeroY + 4} fill="#8D9AA8" fontSize="9" fontFamily="monospace">
           ₹0
         </text>
 
-        {/* Scenario lines */}
         <polyline
           fill="none"
-          stroke="#FB7185"
+          stroke="#FF647C"
           strokeWidth="2.5"
           points={toPoints(worst.monthlyCashPoints)}
         />
         <polyline
           fill="none"
-          stroke="#818CF8"
+          stroke="#38D9B5"
           strokeWidth="2.8"
           points={toPoints(normal.monthlyCashPoints)}
         />
         <polyline
           fill="none"
-          stroke="#34D399"
+          stroke="#B7F36B"
           strokeWidth="2.8"
           points={toPoints(best.monthlyCashPoints)}
         />
 
-        {/* Month markers */}
         {[0, 3, 6, 9, 12].map((m) => {
           const x = padX + (m / 12) * plotW;
           return (
@@ -129,9 +127,9 @@ function RunwayTrajectoryChart({
               x={x}
               y={height - 2}
               textAnchor="middle"
-              fill="#94A3B8"
+              fill="#8D9AA8"
               fontSize="9"
-              fontFamily="system-ui"
+              fontFamily="monospace"
             >
               M{m}
             </text>
@@ -145,6 +143,7 @@ function RunwayTrajectoryChart({
 export function SurvivalBenchmarkPanel({
   profile,
   report,
+  mode = "both",
 }: SurvivalBenchmarkPanelProps) {
   const [cashOnHand, setCashOnHand] = useState(250000);
   const [monthlyFixedCosts, setMonthlyFixedCosts] = useState(30000);
@@ -200,378 +199,384 @@ export function SurvivalBenchmarkPanel({
 
   const healthColor =
     survival.healthBadge === "RESILIENT"
-      ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+      ? "border-cmd-lime/40 bg-cmd-lime/10 text-cmd-lime"
       : survival.healthBadge === "CAUTION"
-        ? "border-amber-200 bg-amber-50 text-amber-800"
-        : "border-red-200 bg-red-50 text-red-800";
+        ? "border-cmd-warn/40 bg-cmd-warn/10 text-cmd-warn"
+        : "border-cmd-danger/40 bg-cmd-danger/10 text-cmd-danger";
 
   const scenarioBadge = (status: ScenarioForecast["status"]) => {
-    if (status === "SURVIVES") return "bg-emerald-100 text-emerald-800";
-    if (status === "AT_RISK") return "bg-amber-100 text-amber-800";
-    return "bg-red-100 text-red-800";
+    if (status === "SURVIVES") return "bg-cmd-lime/15 text-cmd-lime";
+    if (status === "AT_RISK") return "bg-cmd-warn/15 text-cmd-warn";
+    return "bg-cmd-danger/15 text-cmd-danger";
   };
+
+  const inputCls =
+    "w-full rounded-xl border border-cmd-border bg-cmd-bg px-3 py-2 font-mono text-xs text-cmd-text focus:border-cmd-lime focus:outline-none";
 
   return (
     <div className="space-y-6">
-      {/* PART 1: AI STARTUP SURVIVAL PREDICTOR */}
-      <section className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
-          <div>
-            <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-              <Activity className="h-4 w-4 text-indigo-600" aria-hidden="true" />
-              AI Startup Survival Predictor (3, 6 &amp; 12-Month Runway)
-            </h2>
-            <p className="text-xs text-slate-500">
-              Stress-tests {profile.startupName}&apos;s cash burn, break-even gap, and financial risks before capital runs out.
-            </p>
-          </div>
-          <span className={`rounded-full border px-3 py-1 text-xs font-bold ${healthColor}`}>
-            Survival Index: {survival.survivalScore}/100 ({survival.healthBadge.replace("_", " ")})
-          </span>
-        </div>
-
-        {/* Interactive Financial Inputs */}
-        <form onSubmit={handleAnalyzeWithAi} className="space-y-3">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+      {(mode === "both" || mode === "survival") && (
+        <section className="space-y-5 rounded-2xl border border-cmd-border bg-cmd-card p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-cmd-border pb-4">
             <div>
-              <label htmlFor="cashOnHand" className="mb-1 block text-xs font-semibold text-slate-700">
-                Cash in Bank (₹)
-              </label>
-              <input
-                id="cashOnHand"
-                type="number"
-                min={0}
-                value={cashOnHand}
-                onChange={(e) => setCashOnHand(Number(e.target.value))}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
-              />
+              <h2 className="flex items-center gap-2 text-base font-bold text-cmd-text">
+                <Activity className="h-4 w-4 text-cmd-lime" aria-hidden="true" />
+                AI Startup Survival Predictor (3, 6 &amp; 12-Month Runway)
+              </h2>
+              <p className="text-xs text-cmd-muted">
+                Stress-tests {profile.startupName}&apos;s cash burn, break-even gap, and financial risks.
+              </p>
             </div>
-
-            <div>
-              <label htmlFor="monthlyFixedCosts" className="mb-1 block text-xs font-semibold text-slate-700">
-                Monthly Fixed Costs (₹)
-              </label>
-              <input
-                id="monthlyFixedCosts"
-                type="number"
-                min={0}
-                value={monthlyFixedCosts}
-                onChange={(e) => setMonthlyFixedCosts(Number(e.target.value))}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="monthlyGrowthRatePct" className="mb-1 block text-xs font-semibold text-slate-700">
-                Expected MoM Growth (%)
-              </label>
-              <input
-                id="monthlyGrowthRatePct"
-                type="number"
-                min={-30}
-                max={100}
-                value={monthlyGrowthRatePct}
-                onChange={(e) => setMonthlyGrowthRatePct(Number(e.target.value))}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="competitorsText" className="mb-1 block text-xs font-semibold text-slate-700">
-                Competitors (Optional)
-              </label>
-              <input
-                id="competitorsText"
-                type="text"
-                value={competitorsText}
-                onChange={(e) => setCompetitorsText(e.target.value)}
-                placeholder="e.g. Blue Tokai, Sleepy Owl"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
-              />
-            </div>
+            <span className={`rounded-full border px-3 py-1 font-mono text-xs font-bold ${healthColor}`}>
+              Survival Index: {survival.survivalScore}/100 ({survival.healthBadge.replace("_", " ")})
+            </span>
           </div>
 
-          {formError && (
-            <p role="alert" className="text-xs font-semibold text-red-600">
-              {formError}
-            </p>
-          )}
+          <form onSubmit={handleAnalyzeWithAi} className="space-y-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+              <div>
+                <label htmlFor="cashOnHand" className="mb-1 block text-xs font-semibold text-cmd-text">
+                  Cash in Bank (₹)
+                </label>
+                <input
+                  id="cashOnHand"
+                  type="number"
+                  min={0}
+                  value={cashOnHand}
+                  onChange={(e) => setCashOnHand(Number(e.target.value))}
+                  className={inputCls}
+                />
+              </div>
 
-          <button
-            type="submit"
-            disabled={loadingAi}
-            className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white transition hover:bg-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-60"
-          >
-            {loadingAi ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-            ) : (
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              <div>
+                <label htmlFor="monthlyFixedCosts" className="mb-1 block text-xs font-semibold text-cmd-text">
+                  Monthly Fixed Costs (₹)
+                </label>
+                <input
+                  id="monthlyFixedCosts"
+                  type="number"
+                  min={0}
+                  value={monthlyFixedCosts}
+                  onChange={(e) => setMonthlyFixedCosts(Number(e.target.value))}
+                  className={inputCls}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="monthlyGrowthRatePct" className="mb-1 block text-xs font-semibold text-cmd-text">
+                  Expected MoM Growth (%)
+                </label>
+                <input
+                  id="monthlyGrowthRatePct"
+                  type="number"
+                  min={-30}
+                  max={100}
+                  value={monthlyGrowthRatePct}
+                  onChange={(e) => setMonthlyGrowthRatePct(Number(e.target.value))}
+                  className={inputCls}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="competitorsText" className="mb-1 block text-xs font-semibold text-cmd-text">
+                  Competitors (Optional)
+                </label>
+                <input
+                  id="competitorsText"
+                  type="text"
+                  value={competitorsText}
+                  onChange={(e) => setCompetitorsText(e.target.value)}
+                  placeholder="e.g. Blue Tokai, Sleepy Owl"
+                  className="w-full rounded-xl border border-cmd-border bg-cmd-bg px-3 py-2 text-xs text-cmd-text placeholder-cmd-muted focus:border-cmd-lime focus:outline-none"
+                />
+              </div>
+            </div>
+
+            {formError && (
+              <p role="alert" className="text-xs font-semibold text-cmd-danger">
+                {formError}
+              </p>
             )}
-            Generate AI Survival &amp; Competitive Recovery Brief
-          </button>
-        </form>
 
-        {/* Key Burn & Break-Even KPIs */}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-            <div className="text-[11px] font-semibold text-slate-500">Net Monthly Burn</div>
-            <div
-              className={`mt-1 text-xl font-extrabold ${
-                survival.netMonthlyBurn <= 0 ? "text-emerald-700" : "text-slate-900"
-              }`}
+            <button
+              type="submit"
+              disabled={loadingAi}
+              className="inline-flex items-center gap-2 rounded-xl bg-cmd-lime px-4 py-2 text-xs font-bold text-[#090D12] transition hover:brightness-105 disabled:opacity-60"
             >
-              {survival.netMonthlyBurn <= 0
-                ? `+₹${Math.abs(survival.netMonthlyBurn).toLocaleString("en-IN")}`
-                : `₹${survival.netMonthlyBurn.toLocaleString("en-IN")}/mo`}
-            </div>
-            <div className="mt-0.5 text-[11px] text-slate-500">
-              {survival.netMonthlyBurn <= 0 ? "Profitable cashflow" : `Outflow ₹${survival.totalMonthlyBurnOutflow.toLocaleString("en-IN")}`}
-            </div>
-          </div>
+              {loadingAi ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              ) : (
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              Generate AI Survival &amp; Recovery Brief
+            </button>
+          </form>
 
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-            <div className="text-[11px] font-semibold text-slate-500">Cash Runway</div>
-            <div className="mt-1 text-xl font-extrabold text-indigo-700">
-              {survival.baseRunwayMonths === null
-                ? "Self-Sustaining"
-                : `${survival.baseRunwayMonths} mo`}
-            </div>
-            <div className="mt-0.5 text-[11px] text-slate-500">
-              At current burn &amp; margin
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-            <div className="text-[11px] font-semibold text-slate-500">Break-Even Target</div>
-            <div className="mt-1 text-xl font-extrabold text-slate-900">
-              {survival.breakEvenMonthlyOrders} orders/mo
-            </div>
-            <div className="mt-0.5 text-[11px] text-slate-500">
-              ₹{survival.breakEvenMonthlyRevenue.toLocaleString("en-IN")}/mo revenue
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-            <div className="text-[11px] font-semibold text-slate-500">Order Gap to Break-Even</div>
-            <div
-              className={`mt-1 text-xl font-extrabold ${
-                survival.monthlyOrderGap === 0 ? "text-emerald-700" : "text-amber-700"
-              }`}
-            >
-              {survival.monthlyOrderGap === 0
-                ? "0 (Profitable)"
-                : `+${survival.monthlyOrderGap} orders`}
-            </div>
-            <div className="mt-0.5 text-[11px] text-slate-500">
-              Current: {profile.monthlyCustomers}/mo
-            </div>
-          </div>
-        </div>
-
-        {/* 12-Month Curve + 3-Scenario Table */}
-        <RunwayTrajectoryChart
-          best={survival.forecasts.best}
-          normal={survival.forecasts.normal}
-          worst={survival.forecasts.worst}
-        />
-
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left text-xs">
-            <thead>
-              <tr className="border-b border-slate-200 text-slate-500">
-                <th className="py-2 pr-3 font-semibold">Scenario</th>
-                <th className="py-2 pr-3 font-semibold">MoM Growth</th>
-                <th className="py-2 pr-3 font-semibold">3-Month Cash</th>
-                <th className="py-2 pr-3 font-semibold">6-Month Cash</th>
-                <th className="py-2 pr-3 font-semibold">12-Month Cash</th>
-                <th className="py-2 font-semibold">12-Mo Outlook</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {[
-                survival.forecasts.best,
-                survival.forecasts.normal,
-                survival.forecasts.worst,
-              ].map((sc) => (
-                <tr key={sc.label}>
-                  <td className="py-2.5 pr-3 font-bold text-slate-900">{sc.label}</td>
-                  <td className="py-2.5 pr-3 text-slate-600">{sc.monthlyGrowthPct}%</td>
-                  <td className="py-2.5 pr-3 font-mono text-slate-800">
-                    ₹{sc.month3Cash.toLocaleString("en-IN")}
-                  </td>
-                  <td className="py-2.5 pr-3 font-mono text-slate-800">
-                    ₹{sc.month6Cash.toLocaleString("en-IN")}
-                  </td>
-                  <td className="py-2.5 pr-3 font-mono font-bold text-slate-900">
-                    ₹{sc.month12Cash.toLocaleString("en-IN")}
-                  </td>
-                  <td className="py-2.5">
-                    <span
-                      className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${scenarioBadge(
-                        sc.status
-                      )}`}
-                    >
-                      {sc.status === "SURVIVES"
-                        ? "SURVIVES 12 MO"
-                        : sc.status === "AT_RISK"
-                          ? `TIGHT (${sc.monthsSurvived} mo)`
-                          : `DEPLETED (M${sc.monthsSurvived + 1})`}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Risks & Recovery Recommendations */}
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <div className="space-y-2 rounded-xl border border-slate-200 p-4">
-            <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700">
-              <ShieldAlert className="h-4 w-4 text-amber-600" aria-hidden="true" />
-              Financial Risk Detector
-            </h3>
-            {survival.risks.map((risk) => (
+          {/* Key Burn & Break-Even KPIs */}
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="rounded-xl border border-cmd-border bg-cmd-bg p-3.5">
+              <div className="font-mono text-[10px] uppercase text-cmd-muted">Net Monthly Burn</div>
               <div
-                key={risk.code}
-                className={`rounded-lg border p-3 text-xs ${
-                  risk.severity === "CRITICAL"
-                    ? "border-red-200 bg-red-50 text-red-900"
-                    : risk.severity === "WARNING"
-                      ? "border-amber-200 bg-amber-50 text-amber-900"
-                      : "border-emerald-200 bg-emerald-50 text-emerald-900"
+                className={`mt-1 font-mono text-lg font-bold tabular-nums ${
+                  survival.netMonthlyBurn <= 0 ? "text-cmd-lime" : "text-cmd-text"
                 }`}
               >
-                <div className="flex items-center gap-1.5 font-bold">
-                  {risk.severity === "SAFE" ? (
-                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  ) : (
-                    <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
-                  )}
-                  <span>{risk.title}</span>
-                </div>
-                <p className="mt-1 opacity-90">{risk.detail}</p>
+                {survival.netMonthlyBurn <= 0
+                  ? `+₹${Math.abs(survival.netMonthlyBurn).toLocaleString("en-IN")}`
+                  : `₹${survival.netMonthlyBurn.toLocaleString("en-IN")}/mo`}
               </div>
-            ))}
-          </div>
-
-          <div className="space-y-2.5 rounded-xl border border-indigo-100 bg-indigo-50/40 p-4">
-            <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-800">
-              <TrendingUp className="h-4 w-4" aria-hidden="true" />
-              Recovery &amp; Runway Extension Plan
-            </h3>
-            <ul className="list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-slate-700">
-              {survival.recoveryRecommendations.map((rec, i) => (
-                <li key={i}>{rec}</li>
-              ))}
-            </ul>
-            {aiNote && (
-              <div className="mt-2 rounded-lg border border-indigo-200 bg-white p-3 text-xs text-slate-800">
-                <div className="mb-1 text-[10px] font-bold uppercase text-indigo-700">
-                  {aiMode === "GEMINI_LIVE"
-                    ? "Gemini AI CFO & Competitive Note"
-                    : "Automated CFO Note"}
-                </div>
-                {aiNote}
+              <div className="mt-0.5 text-[11px] text-cmd-muted">
+                {survival.netMonthlyBurn <= 0
+                  ? "Profitable cashflow"
+                  : `Outflow ₹${survival.totalMonthlyBurnOutflow.toLocaleString("en-IN")}`}
               </div>
-            )}
+            </div>
+
+            <div className="rounded-xl border border-cmd-border bg-cmd-bg p-3.5">
+              <div className="font-mono text-[10px] uppercase text-cmd-muted">Cash Runway</div>
+              <div className="mt-1 font-mono text-lg font-bold tabular-nums text-cmd-teal">
+                {survival.baseRunwayMonths === null
+                  ? "Self-Sustaining"
+                  : `${survival.baseRunwayMonths} mo`}
+              </div>
+              <div className="mt-0.5 text-[11px] text-cmd-muted">
+                At current burn &amp; margin
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-cmd-border bg-cmd-bg p-3.5">
+              <div className="font-mono text-[10px] uppercase text-cmd-muted">Break-Even Target</div>
+              <div className="mt-1 font-mono text-lg font-bold tabular-nums text-cmd-text">
+                {survival.breakEvenMonthlyOrders} orders/mo
+              </div>
+              <div className="mt-0.5 text-[11px] text-cmd-muted">
+                ₹{survival.breakEvenMonthlyRevenue.toLocaleString("en-IN")}/mo revenue
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-cmd-border bg-cmd-bg p-3.5">
+              <div className="font-mono text-[10px] uppercase text-cmd-muted">Break-Even Gap</div>
+              <div
+                className={`mt-1 font-mono text-lg font-bold tabular-nums ${
+                  survival.monthlyOrderGap === 0 ? "text-cmd-lime" : "text-cmd-warn"
+                }`}
+              >
+                {survival.monthlyOrderGap === 0
+                  ? "0 (Profitable)"
+                  : `+${survival.monthlyOrderGap} orders`}
+              </div>
+              <div className="mt-0.5 text-[11px] text-cmd-muted">
+                Current: {profile.monthlyCustomers}/mo
+              </div>
+            </div>
           </div>
-        </div>
-      </section>
 
-      {/* PART 2: COMPETITOR & FIELD GROWTH BENCHMARK */}
-      <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
-          <div>
-            <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-              <Swords className="h-4 w-4 text-indigo-600" aria-hidden="true" />
-              Field Growth &amp; Competitor Benchmark ({survival.competitorBenchmark.fieldLabel})
-            </h2>
-            <p className="text-xs text-slate-500">
-              Comparing {profile.startupName} against:{" "}
-              <strong className="text-slate-700">
-                {survival.competitorBenchmark.referenceCompetitors.join(", ")}
-              </strong>
-            </p>
+          <RunwayTrajectoryChart
+            best={survival.forecasts.best}
+            normal={survival.forecasts.normal}
+            worst={survival.forecasts.worst}
+          />
+
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left text-xs">
+              <thead>
+                <tr className="border-b border-cmd-border font-mono text-[10px] uppercase text-cmd-muted">
+                  <th className="py-2 pr-3 font-semibold">Scenario</th>
+                  <th className="py-2 pr-3 font-semibold">MoM Growth</th>
+                  <th className="py-2 pr-3 font-semibold">3-Month Cash</th>
+                  <th className="py-2 pr-3 font-semibold">6-Month Cash</th>
+                  <th className="py-2 pr-3 font-semibold">12-Month Cash</th>
+                  <th className="py-2 font-semibold">12-Mo Outlook</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-cmd-border">
+                {[
+                  survival.forecasts.best,
+                  survival.forecasts.normal,
+                  survival.forecasts.worst,
+                ].map((sc) => (
+                  <tr key={sc.label}>
+                    <td className="py-2.5 pr-3 font-bold text-cmd-text">{sc.label}</td>
+                    <td className="py-2.5 pr-3 font-mono text-cmd-muted">{sc.monthlyGrowthPct}%</td>
+                    <td className="py-2.5 pr-3 font-mono tabular-nums text-cmd-text">
+                      ₹{sc.month3Cash.toLocaleString("en-IN")}
+                    </td>
+                    <td className="py-2.5 pr-3 font-mono tabular-nums text-cmd-text">
+                      ₹{sc.month6Cash.toLocaleString("en-IN")}
+                    </td>
+                    <td className="py-2.5 pr-3 font-mono font-bold tabular-nums text-cmd-lime">
+                      ₹{sc.month12Cash.toLocaleString("en-IN")}
+                    </td>
+                    <td className="py-2.5">
+                      <span
+                        className={`inline-block rounded-full px-2 py-0.5 font-mono text-[10px] font-bold ${scenarioBadge(
+                          sc.status
+                        )}`}
+                      >
+                        {sc.status === "SURVIVES"
+                          ? "SURVIVES 12 MO"
+                          : sc.status === "AT_RISK"
+                            ? `TIGHT (${sc.monthsSurvived} mo)`
+                            : `DEPLETED (M${sc.monthsSurvived + 1})`}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-          <span className="rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-800">
-            Competitive Strength: {survival.competitorBenchmark.competitiveScore}/100
-          </span>
-        </div>
 
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3.5 text-xs text-emerald-950">
-            <div className="font-bold">Where You Lead</div>
-            <p className="mt-1">{survival.competitorBenchmark.edgeSummary}</p>
-          </div>
-          <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-3.5 text-xs text-amber-950">
-            <div className="font-bold">Primary Catch-Up Priority</div>
-            <p className="mt-1">{survival.competitorBenchmark.catchUpPriority}</p>
-          </div>
-        </div>
-
-        <div className="space-y-3">
-          {survival.competitorBenchmark.metrics.map((m) => {
-            const verdictBadge =
-              m.verdict === "LEADING"
-                ? "bg-emerald-100 text-emerald-800"
-                : m.verdict === "COMPETITIVE"
-                  ? "bg-indigo-100 text-indigo-800"
-                  : "bg-red-100 text-red-800";
-
-            const fmt = (val: number) =>
-              m.unit === "₹" ? `₹${val.toLocaleString("en-IN")}` : `${val}${m.unit}`;
-
-            const scaleMax = Math.max(m.yours, m.industryAvg, m.topCompetitors, 1);
-            const yourPct = Math.min(100, Math.round((m.yours / scaleMax) * 100));
-
-            return (
-              <div key={m.metric} className="rounded-xl border border-slate-200 p-3.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-bold text-slate-900">{m.metric}</span>
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${verdictBadge}`}
-                    >
-                      {m.verdict}
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap gap-3 text-xs">
-                    <span>
-                      You: <strong className="text-indigo-700">{fmt(m.yours)}</strong>
-                    </span>
-                    <span className="text-slate-500">Field Avg: {fmt(m.industryAvg)}</span>
-                    <span className="text-emerald-700">
-                      Top Peers: {fmt(m.topCompetitors)}
-                    </span>
-                  </div>
-                </div>
-
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div className="space-y-2 rounded-xl border border-cmd-border bg-cmd-bg p-4">
+              <h3 className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-cmd-warn">
+                <ShieldAlert className="h-4 w-4" aria-hidden="true" />
+                Financial Risk Detector
+              </h3>
+              {survival.risks.map((risk) => (
                 <div
-                  className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100"
-                  role="progressbar"
-                  aria-label={`${m.metric} benchmark bar`}
-                  aria-valuenow={yourPct}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
+                  key={risk.code}
+                  className={`rounded-lg border p-3 text-xs ${
+                    risk.severity === "CRITICAL"
+                      ? "border-cmd-danger/40 bg-cmd-danger/10 text-cmd-danger"
+                      : risk.severity === "WARNING"
+                        ? "border-cmd-warn/40 bg-cmd-warn/10 text-cmd-warn"
+                        : "border-cmd-lime/35 bg-cmd-lime/10 text-cmd-lime"
+                  }`}
                 >
-                  <div
-                    className={`h-full rounded-full ${
-                      m.verdict === "LEADING"
-                        ? "bg-emerald-500"
-                        : m.verdict === "COMPETITIVE"
-                          ? "bg-indigo-600"
-                          : "bg-rose-500"
-                    }`}
-                    style={{ width: `${yourPct}%` }}
-                  />
+                  <div className="flex items-center gap-1.5 font-bold">
+                    {risk.severity === "SAFE" ? (
+                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                    <span>{risk.title}</span>
+                  </div>
+                  <p className="mt-1 text-cmd-text/90">{risk.detail}</p>
                 </div>
-                <p className="mt-1.5 text-[11px] text-slate-600">{m.gapNote}</p>
+              ))}
+            </div>
+
+            <div className="space-y-2.5 rounded-xl border border-cmd-teal/30 bg-cmd-bg p-4">
+              <h3 className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-cmd-teal">
+                <TrendingUp className="h-4 w-4" aria-hidden="true" />
+                Recovery &amp; Runway Extension Plan
+              </h3>
+              <ul className="list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-cmd-muted">
+                {survival.recoveryRecommendations.map((rec, i) => (
+                  <li key={i}>{rec}</li>
+                ))}
+              </ul>
+              {aiNote && (
+                <div className="mt-2 rounded-lg border border-cmd-lime/30 bg-cmd-card p-3 text-xs text-cmd-text">
+                  <div className="mb-1 font-mono text-[10px] font-bold uppercase text-cmd-lime">
+                    {aiMode === "GEMINI_LIVE"
+                      ? "Gemini AI CFO & Competitive Note"
+                      : "Automated CFO Note"}
+                  </div>
+                  {aiNote}
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {(mode === "both" || mode === "competitor") && (
+        <section className="space-y-4 rounded-2xl border border-cmd-border bg-cmd-card p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-cmd-border pb-4">
+            <div>
+              <h2 className="flex items-center gap-2 text-base font-bold text-cmd-text">
+                <Swords className="h-4 w-4 text-cmd-teal" aria-hidden="true" />
+                Field Growth &amp; Competitor Benchmark ({survival.competitorBenchmark.fieldLabel})
+              </h2>
+              <p className="text-xs text-cmd-muted">
+                Comparing {profile.startupName} against:{" "}
+                <strong className="text-cmd-text">
+                  {survival.competitorBenchmark.referenceCompetitors.join(", ")}
+                </strong>
+              </p>
+            </div>
+            <span className="rounded-full border border-cmd-teal/35 bg-cmd-teal/10 px-3 py-1 font-mono text-xs font-bold text-cmd-teal">
+              Competitive Strength: {survival.competitorBenchmark.competitiveScore}/100
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <div className="rounded-xl border border-cmd-lime/30 bg-cmd-bg p-3.5 text-xs">
+              <div className="font-mono text-[10px] font-bold uppercase text-cmd-lime">
+                Where You Lead
               </div>
-            );
-          })}
-        </div>
-      </section>
+              <p className="mt-1 text-cmd-text">{survival.competitorBenchmark.edgeSummary}</p>
+            </div>
+            <div className="rounded-xl border border-cmd-warn/30 bg-cmd-bg p-3.5 text-xs">
+              <div className="font-mono text-[10px] font-bold uppercase text-cmd-warn">
+                Primary Catch-Up Priority
+              </div>
+              <p className="mt-1 text-cmd-text">{survival.competitorBenchmark.catchUpPriority}</p>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            {survival.competitorBenchmark.metrics.map((m) => {
+              const verdictBadge =
+                m.verdict === "LEADING"
+                  ? "bg-cmd-lime/15 text-cmd-lime"
+                  : m.verdict === "COMPETITIVE"
+                    ? "bg-cmd-teal/15 text-cmd-teal"
+                    : "bg-cmd-danger/15 text-cmd-danger";
+
+              const fmt = (val: number) =>
+                m.unit === "₹" ? `₹${val.toLocaleString("en-IN")}` : `${val}${m.unit}`;
+
+              const scaleMax = Math.max(m.yours, m.industryAvg, m.topCompetitors, 1);
+              const yourPct = Math.min(100, Math.round((m.yours / scaleMax) * 100));
+
+              return (
+                <div key={m.metric} className="rounded-xl border border-cmd-border bg-cmd-bg p-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-bold text-cmd-text">{m.metric}</span>
+                      <span
+                        className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-bold ${verdictBadge}`}
+                      >
+                        {m.verdict}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-3 font-mono text-xs">
+                      <span>
+                        You: <strong className="text-cmd-lime">{fmt(m.yours)}</strong>
+                      </span>
+                      <span className="text-cmd-muted">Field Avg: {fmt(m.industryAvg)}</span>
+                      <span className="text-cmd-teal">Top Peers: {fmt(m.topCompetitors)}</span>
+                    </div>
+                  </div>
+
+                  <div
+                    className="mt-2 h-2 w-full overflow-hidden rounded-full bg-cmd-card"
+                    role="progressbar"
+                    aria-label={`${m.metric} benchmark bar`}
+                    aria-valuenow={yourPct}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                  >
+                    <div
+                      className={`h-full rounded-full ${
+                        m.verdict === "LEADING"
+                          ? "bg-cmd-lime"
+                          : m.verdict === "COMPETITIVE"
+                            ? "bg-cmd-teal"
+                            : "bg-cmd-danger"
+                      }`}
+                      style={{ width: `${yourPct}%` }}
+                    />
+                  </div>
+                  <p className="mt-1.5 text-[11px] text-cmd-muted">{m.gapNote}</p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

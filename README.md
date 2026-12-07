@@ -73,14 +73,14 @@ Millions of first-time founders, college-campus D2C brands, and small Indian MSM
 
 ---
 
-## 8. How It Works (Main Features & Usage)
-1. **Business & Funnel Inputs + 1-Click Presets:** Choose one of 3 realistic startup presets (*Campus Cold-Brew D2C*, *MSME GST & Invoice AI*, *Artisanal Home Bakery*) or enter your own metrics.
-2. **Executive KPI & Rule-Trace Dashboard:** View GTM Readiness Score (0–100), Max Safe CAC vs. Blended CAC, Break-Even Orders, Funnel Conversion Diagnostics, triggered Guardrail Codes, and exact channel budget percentages.
-3. **7-Day Execution Calendar + Exports:** Copy ready-to-post hooks, bodies, and CTAs by day, or export the full brief as **Markdown (`.md`)** or **CSV (`.csv`)**.
-4. **Ad / Pitch Copy Scorer:** Paste any draft social post, cold DM, or ad copy to score Hook, Clarity, Persona Fit, and CTA Power (0–100) and receive an improved rewrite.
-5. **AI Startup Survival Predictor & Competitor Growth Benchmark (`/api/survival`):** Computes Net Monthly Burn, Break-Even Revenue/Orders, 3/6/12-month cash runway across **Best, Normal, and Worst-Case** forecasts, flags financial risks, suggests recovery actions, and benchmarks Visit-to-Lead %, Close Rate, Blended CAC, Margin, and LTV:CAC against field competitors.
-6. **What-If ROI Simulator & UTM Builder:** Drag sliders to model conversion lifts and budgets in real time, and generate clean tracked UTM URLs.
-7. **PulseBot Growth AI Assistant (`/api/chat`):** Bottom-right circular business-robot assistant that handles casual to technical questions concisely about LaunchPulse AI tabs, business metrics, runway, competitor benchmarks, and your active startup numbers.
+## 8. How It Works (Main Features & Command Center UI)
+1. **Executive Landing View & Command Center Workspace (`#090D12` Dark Theme + Light Toggle):** Opens with a high-impact intelligence landing page featuring the **Startup Health Orb**, Live Pulse indicator, and `01 Predict / 02 Simulate / 03 Execute` pillars before transitioning into the full left-sidebar Command Center (`Overview`, `AI Intelligence`, `Financials`, `Simulator`, `Growth`, `AI Growth Agent`, `Risk Monitor`).
+2. **Command Palette (`Ctrl + K` / `Cmd + K`):** Jump directly to any workspace section, toggle Dark/Light mode, inspect rule-engine formulas, or switch startup presets via keyboard.
+3. **Business & Funnel Inputs + 1-Click Presets (`AI Intelligence`):** Choose one of 3 startup presets (*BeanSprint*, *LedgerPilot*, *CrumbCraft Pune*) or enter custom numbers to inspect GTM Readiness Score (0–100), Max Safe CAC, Break-Even Orders, Funnel Diagnostics, triggered Guardrail Codes, and 100% channel allocation.
+4. **AI Startup Survival Predictor & Competitor Growth Benchmark (`Financials` / `Growth` / `/api/survival`):** Computes Net Monthly Burn, Break-Even Revenue/Orders, 3/6/12-month cash runway across **Best, Normal, and Worst-Case** curves, flags financial burn risks, and benchmarks 5 key growth metrics against industry peers.
+5. **Digital Twin Simulator (`Simulator`):** Drag interactive sliders for budget, funnel conversion lift, and gross margin to inspect real-time **Before → After** deltas, gross profit trajectory bars, **Save Scenario** snapshots, and UTM Campaign tracking links.
+6. **7-Day Execution Plan & Copy Scorer (`Growth`):** Copy day-by-day hooks/bodies/CTAs, export **Markdown (`.md`)** or **CSV (`.csv`)**, and score marketing copy across Hook, Clarity, Persona Fit, and CTA Power (0–100).
+7. **AI Growth Agent Split View & Floating `PulseBot` (`/api/chat`):** Converse in a dedicated split-screen Growth Agent view (chat on the left, live startup context & recommended next actions on the right) or via the floating bottom-right circular `PulseBot` launcher.
 
 ---
 

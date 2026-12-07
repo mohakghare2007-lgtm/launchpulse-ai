@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "LaunchPulse AI — Founder Growth & GTM Decision Engine",
+  title: "LaunchPulse AI — AI-Powered Startup Intelligence & Command Center",
   description:
-    "Context-aware unit economics, budget guardrail engine, and Gemini AI campaign execution co-pilot for first-time startup founders and MSMEs.",
+    "Predict startup cash runway risks, simulate unit economics in a live digital twin, and execute rule-verified growth powered by Google Gemini.",
 };
 
 export default function RootLayout({
@@ -13,8 +13,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className="min-h-screen font-sans antialiased">{children}</body>
+    <html lang="en" data-theme="dark">
+      <body className="min-h-screen bg-cmd-bg font-sans text-cmd-text antialiased">
+        {children}
+      </body>
     </html>
   );
 }

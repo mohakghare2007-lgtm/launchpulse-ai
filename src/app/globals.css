@@ -2,13 +2,76 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --bg-page: #f8fafc;
+:root,
+[data-theme="dark"] {
+  --bg-page: #090d12;
+  --bg-sidebar: #101720;
+  --bg-card: #141d27;
+  --bg-elevated: #192330;
+  --accent-lime: #b7f36b;
+  --accent-teal: #38d9b5;
+  --text-main: #f3f6fa;
+  --text-muted: #8d9aa8;
+  --accent-warn: #ffb84d;
+  --accent-danger: #ff647c;
+  --border-subtle: rgba(243, 246, 250, 0.09);
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg-page: #f4f7fb;
+  --bg-sidebar: #ffffff;
+  --bg-card: #ffffff;
+  --bg-elevated: #f1f5f9;
+  --accent-lime: #65a30d;
+  --accent-teal: #0d9488;
   --text-main: #0f172a;
+  --text-muted: #475569;
+  --accent-warn: #d97706;
+  --accent-danger: #e11d48;
+  --border-subtle: rgba(15, 23, 42, 0.12);
+  color-scheme: light;
 }
 
 body {
   background-color: var(--bg-page);
   color: var(--text-main);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom subtle scrollbars for command center panes */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(141, 154, 168, 0.25);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(183, 243, 107, 0.45);
+}
+
+@keyframes pulseLine {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scaleY(0.82);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleY(1.08);
+  }
+}
+
+.pulse-bar {
+  animation: pulseLine 2.4s ease-in-out infinite;
+  transform-origin: bottom;
 }
