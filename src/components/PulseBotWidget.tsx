@@ -24,8 +24,7 @@ function BusinessRobotAvatar({ sizeClass = "h-11 w-11" }: { sizeClass?: string }
       viewBox="0 0 64 64"
       fill="none"
       className={`${sizeClass} shrink-0 rounded-full`}
-      role="img"
-      aria-label="PulseBot business growth robot avatar"
+      aria-hidden="true"
     >
       <defs>
         <linearGradient id="botBg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">

@@ -129,7 +129,8 @@ test("Security headers and accessibility landmarks/motion rules are present in c
   assert.ok(pageTsx.includes('role="tabpanel"'));
 
   const landingTsx = fs.readFileSync(path.join(ROOT, "src/components/LandingHero.tsx"), "utf8");
-  assert.ok(!/<div[^>]*onClick=/i.test(landingTsx), "LandingHero must use semantic buttons, not div onClick");
+  const pillarsTsx = fs.readFileSync(path.join(ROOT, "src/components/LandingPillars.tsx"), "utf8");
+  assert.ok(!/<div[^>]*onClick=/i.test(landingTsx) && !/<div[^>]*onClick=/i.test(pillarsTsx), "Landing sections must use semantic buttons, not div onClick");
 
   const chartTsx = fs.readFileSync(path.join(ROOT, "src/components/RunwayTrajectoryChart.tsx"), "utf8");
   assert.ok(chartTsx.includes("<title") && chartTsx.includes("<desc"), "SVG chart must include accessible title & desc");
