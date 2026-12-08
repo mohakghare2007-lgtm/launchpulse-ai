@@ -75,3 +75,14 @@ body {
   animation: pulseLine 2.4s ease-in-out infinite;
   transform-origin: bottom;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse-bar,
+  .animate-pulse,
+  .animate-spin {
+    animation: none !important;
+  }
+  * {
+    scroll-behavior: auto !important;
+  }
+}

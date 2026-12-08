@@ -114,7 +114,7 @@ Open `http://localhost:3000`.
 ### Sample Input, Output & Testing Evidence
 - **Sample Preset Input (`BeanSprint` — Campus Cold-Brew D2C):** Price `₹499`, Margin `58%`, `4` repeat orders/yr, Budget `₹4,000/mo`, Visitors `1,800`, Leads `140`, Paid Customers `28`.
 - **Deterministic Engine Output:** Readiness Score `98/100`, Max Safe CAC `₹386`, Break-Even `14 orders/mo`, Guardrail `RULE_MIN_PAID_BUDGET` triggered (paid ads blocked `0%`, 100% routed across Instagram Reels/Shorts, WhatsApp Referrals, Micro-Creators & Niche Communities).
-- **Automated Test Suite:** `npm test` verifies 28 unit and integration test cases across rule guardrails, unit economics, survival forecasting, competitor benchmarking, Zod validation, sanitization, rate limiting, TTL caching, and AI fallbacks.
+- **Automated Test Suite:** `npm test` verifies 31 unit and integration test cases across rule guardrails, unit economics, survival forecasting, competitor benchmarking, Zod validation, prompt-injection defense, rate limiting, TTL caching, and AI fallbacks.
 
 ---
 

@@ -103,18 +103,35 @@ async function callGeminiJson<T>(
   const tried = new Set<string>();
   const errors: string[] = [];
 
+  const withTimeout = async <R,>(promise: Promise<R>, ms = 12000): Promise<R> => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      return await Promise.race([
+        promise,
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => reject(new Error("TIMEOUT")), ms);
+        }),
+      ]);
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  };
+
   const tryModel = async (model: string): Promise<GeminiCallOutcome<T> | null> => {
     if (tried.has(model)) return null;
     tried.add(model);
     try {
-      const response = await client.models.generateContent({
-        model,
-        contents: prompt,
-        config: {
-          responseMimeType: "application/json",
-          temperature,
-        },
-      });
+      const response = await withTimeout(
+        client.models.generateContent({
+          model,
+          contents: prompt,
+          config: {
+            responseMimeType: "application/json",
+            temperature,
+          },
+        }),
+        12000
+      );
       const rawText = response.text?.trim() ?? "";
       if (!rawText) {
         errors.push(`${model}:EMPTY`);
@@ -739,7 +756,7 @@ export async function answerFounderQuestion(
   const prompt = `You are PulseBot, the intelligent AI assistant inside LaunchPulse AI (Industries Vertical — Build Smarter Ecosystems).
 You handle EVERYTHING from simple casual messages ("hi", "thanks", "what is this?") to complex startup finance, growth, and marketing questions.
 Platform knowledge:
-- Tabs: Overview, Business & Funnel Inputs, Rule-Engine & Channel Allocation, Survival & Competitor Benchmarks (3/6/12-month cash runway, burn rate, break-even, Best/Normal/Worst forecasts, competitor comparison), 7-Day Execution Plan (.md & .csv export), Ad / Pitch Scorer (Hook/Clarity/Persona/CTA out of 25 each), ROI Simulator & UTM Builder.
+- Workspace Sections: Overview (Startup Health Orb & AI Insight), AI Intelligence (Business & Funnel Inputs + Rule-Engine Channel Allocation), Financials (AI Startup Survival Predictor: 3/6/12-month cash runway, burn rate, break-even, Best/Normal/Worst forecasts), Simulator (Digital Twin Before->After Scenarios & UTM Builder), Growth (7-Day Execution Plan .md/.csv export, Ad/Pitch Copy Scorer, Field Competitor Benchmark), AI Growth Agent (Split View), Risk Monitor, and Ctrl+K Command Palette.
 - Formulas: Gross Profit = Price * Margin%; Annual LTV = Gross Profit * Repeat Orders/Yr; Max Safe CAC = Annual LTV / 3 (3:1 LTV:CAC guardrail); Break-Even Orders = ceil(Budget / Gross Profit); Net Burn = Fixed Costs + Marketing - Monthly Gross Profit.
 - Guardrail Rules: RULE_PRELAUNCH_NO_ADS, RULE_MIN_PAID_BUDGET (<₹8,000/mo), RULE_LOW_CAC_CEILING (<₹250 Max CAC), RULE_FIX_LEAK_BEFORE_SCALE, RULE_UNIT_ECONOMICS_RISK.
 

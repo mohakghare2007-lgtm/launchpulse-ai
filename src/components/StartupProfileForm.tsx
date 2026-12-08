@@ -91,12 +91,13 @@ export function StartupProfileForm({
             id="startupName"
             type="text"
             value={profile.startupName}
+            aria-invalid={Boolean(err("startupName"))}
             onChange={(e) => updateField("startupName", e.target.value)}
             placeholder="e.g. BeanSprint"
             className={inputCls}
           />
           {err("startupName") && (
-            <p className="mt-1 text-xs text-cmd-danger">{err("startupName")}</p>
+            <p role="alert" className="mt-1 text-xs text-cmd-danger">{err("startupName")}</p>
           )}
         </div>
 
@@ -108,12 +109,13 @@ export function StartupProfileForm({
             id="websiteUrl"
             type="text"
             value={profile.websiteUrl}
+            aria-invalid={Boolean(err("websiteUrl"))}
             onChange={(e) => updateField("websiteUrl", e.target.value)}
             placeholder="https://yourstartup.in"
             className={inputCls}
           />
           {err("websiteUrl") && (
-            <p className="mt-1 text-xs text-cmd-danger">{err("websiteUrl")}</p>
+            <p role="alert" className="mt-1 text-xs text-cmd-danger">{err("websiteUrl")}</p>
           )}
         </div>
       </div>
@@ -126,11 +128,14 @@ export function StartupProfileForm({
           id="tagline"
           type="text"
           value={profile.tagline}
+          aria-invalid={Boolean(err("tagline"))}
           onChange={(e) => updateField("tagline", e.target.value)}
           placeholder="One-line product/service pitch..."
           className={inputCls}
         />
-        {err("tagline") && <p className="mt-1 text-xs text-cmd-danger">{err("tagline")}</p>}
+        {err("tagline") && (
+          <p role="alert" className="mt-1 text-xs text-cmd-danger">{err("tagline")}</p>
+        )}
       </div>
 
       <div className="mt-3">
@@ -141,12 +146,13 @@ export function StartupProfileForm({
           id="targetAudience"
           type="text"
           value={profile.targetAudience}
+          aria-invalid={Boolean(err("targetAudience"))}
           onChange={(e) => updateField("targetAudience", e.target.value)}
           placeholder="e.g. College students in Pune, SME owners with 5-50 staff"
           className={inputCls}
         />
         {err("targetAudience") && (
-          <p className="mt-1 text-xs text-cmd-danger">{err("targetAudience")}</p>
+          <p role="alert" className="mt-1 text-xs text-cmd-danger">{err("targetAudience")}</p>
         )}
       </div>
 

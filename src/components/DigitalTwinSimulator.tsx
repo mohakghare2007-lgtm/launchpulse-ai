@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   BookmarkPlus,
@@ -42,10 +42,37 @@ export function DigitalTwinSimulator({
   const [simMarginPct, setSimMarginPct] = useState<number>(
     profile.grossMarginPct
   );
+  const storageKey = `lp_twin_scenarios_${profile.startupName
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")}`;
+
   const [scenarioLabel, setScenarioLabel] = useState<string>(
     "Lean Funnel Boost"
   );
   const [savedScenarios, setSavedScenarios] = useState<SavedScenario[]>([]);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(storageKey);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) setSavedScenarios(parsed.slice(0, 5));
+      } else {
+        setSavedScenarios([]);
+      }
+    } catch {
+      // Ignore storage errors in restricted environments
+    }
+  }, [storageKey]);
+
+  const persistScenarios = (items: SavedScenario[]) => {
+    setSavedScenarios(items);
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(items));
+    } catch {
+      // Ignore storage quota / private-mode failures
+    }
+  };
 
   const [utmSource, setUtmSource] = useState("instagram");
   const [utmMedium, setUtmMedium] = useState("reel");
@@ -95,7 +122,7 @@ export function DigitalTwinSimulator({
       projectedGrossProfit: simResult.projectedGrossProfit,
       netGain: simResult.netGain,
     };
-    setSavedScenarios((prev) => [entry, ...prev].slice(0, 5));
+    persistScenarios([entry, ...savedScenarios].slice(0, 5));
   };
 
   const resetSliders = () => {
@@ -435,7 +462,7 @@ export function DigitalTwinSimulator({
             </div>
             <button
               type="button"
-              onClick={() => setSavedScenarios([])}
+              onClick={() => persistScenarios([])}
               className="inline-flex items-center gap-1 text-xs text-cmd-muted hover:text-cmd-danger"
             >
               <Trash2 className="h-3.5 w-3.5" />

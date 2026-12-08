@@ -74,10 +74,47 @@ export default function HomePage() {
     [profile, report]
   );
 
-  // Sync theme attribute on <html>
+  // Restore theme & custom startup profile from localStorage on client mount
+  useEffect(() => {
+    try {
+      const savedTheme = window.localStorage.getItem("lp_theme");
+      if (savedTheme === "dark" || savedTheme === "light") {
+        setTheme(savedTheme);
+      }
+      const savedProfileRaw = window.localStorage.getItem("lp_active_profile");
+      if (savedProfileRaw) {
+        const parsed = JSON.parse(savedProfileRaw) as FounderProfileInput;
+        if (parsed && typeof parsed.startupName === "string" && parsed.startupName.length >= 2) {
+          setProfile(parsed);
+          setReport(runDecisionEngine(parsed));
+          void executePlan(parsed);
+          return;
+        }
+      }
+    } catch {
+      // Ignore storage restrictions
+    }
+    void executePlan(initialProfile);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Sync theme attribute on <html> & persist preference
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
+    try {
+      window.localStorage.setItem("lp_theme", theme);
+    } catch {
+      // Ignore storage restrictions
+    }
   }, [theme]);
+
+  const persistProfile = (next: FounderProfileInput) => {
+    try {
+      window.localStorage.setItem("lp_active_profile", JSON.stringify(next));
+    } catch {
+      // Ignore storage restrictions
+    }
+  };
 
   // Global Ctrl+K / Cmd+K Command Palette & Escape handlers
   useEffect(() => {
@@ -133,18 +170,17 @@ export default function HomePage() {
     }
   };
 
-  useEffect(() => {
-    void executePlan(initialProfile);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // Initial load handled together with localStorage restore above
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    persistProfile(profile);
     void executePlan(profile, "intelligence");
   };
 
   const handlePresetSelect = (presetData: FounderProfileInput) => {
     setProfile(presetData);
+    persistProfile(presetData);
     setReport(runDecisionEngine(presetData));
     void executePlan(presetData);
   };
