@@ -230,11 +230,12 @@ export function StartupProfileForm({
               type="number"
               min={1}
               value={profile.productPrice}
+              aria-invalid={Boolean(err("productPrice"))}
               onChange={(e) => updateField("productPrice", Number(e.target.value))}
               className={`${inputCls} font-mono`}
             />
             {err("productPrice") && (
-              <p className="mt-1 text-[11px] text-cmd-danger">{err("productPrice")}</p>
+              <p role="alert" className="mt-1 text-[11px] text-cmd-danger">{err("productPrice")}</p>
             )}
           </div>
 
@@ -248,11 +249,12 @@ export function StartupProfileForm({
               min={5}
               max={95}
               value={profile.grossMarginPct}
+              aria-invalid={Boolean(err("grossMarginPct"))}
               onChange={(e) => updateField("grossMarginPct", Number(e.target.value))}
               className={`${inputCls} font-mono`}
             />
             {err("grossMarginPct") && (
-              <p className="mt-1 text-[11px] text-cmd-danger">{err("grossMarginPct")}</p>
+              <p role="alert" className="mt-1 text-[11px] text-cmd-danger">{err("grossMarginPct")}</p>
             )}
           </div>
 
@@ -266,11 +268,12 @@ export function StartupProfileForm({
               min={1}
               max={52}
               value={profile.repeatOrdersPerYear}
+              aria-invalid={Boolean(err("repeatOrdersPerYear"))}
               onChange={(e) => updateField("repeatOrdersPerYear", Number(e.target.value))}
               className={`${inputCls} font-mono`}
             />
             {err("repeatOrdersPerYear") && (
-              <p className="mt-1 text-[11px] text-cmd-danger">{err("repeatOrdersPerYear")}</p>
+              <p role="alert" className="mt-1 text-[11px] text-cmd-danger">{err("repeatOrdersPerYear")}</p>
             )}
           </div>
 
@@ -283,11 +286,12 @@ export function StartupProfileForm({
               type="number"
               min={0}
               value={profile.monthlyBudget}
+              aria-invalid={Boolean(err("monthlyBudget"))}
               onChange={(e) => updateField("monthlyBudget", Number(e.target.value))}
               className={`${inputCls} font-mono`}
             />
             {err("monthlyBudget") && (
-              <p className="mt-1 text-[11px] text-cmd-danger">{err("monthlyBudget")}</p>
+              <p role="alert" className="mt-1 text-[11px] text-cmd-danger">{err("monthlyBudget")}</p>
             )}
           </div>
         </div>
@@ -308,11 +312,12 @@ export function StartupProfileForm({
               type="number"
               min={0}
               value={profile.monthlyVisitors}
+              aria-invalid={Boolean(err("monthlyVisitors"))}
               onChange={(e) => updateField("monthlyVisitors", Number(e.target.value))}
               className={`${inputCls} font-mono`}
             />
             {err("monthlyVisitors") && (
-              <p className="mt-1 text-[11px] text-cmd-danger">{err("monthlyVisitors")}</p>
+              <p role="alert" className="mt-1 text-[11px] text-cmd-danger">{err("monthlyVisitors")}</p>
             )}
           </div>
 
@@ -325,11 +330,12 @@ export function StartupProfileForm({
               type="number"
               min={0}
               value={profile.monthlyLeads}
+              aria-invalid={Boolean(err("monthlyLeads"))}
               onChange={(e) => updateField("monthlyLeads", Number(e.target.value))}
               className={`${inputCls} font-mono`}
             />
             {err("monthlyLeads") && (
-              <p className="mt-1 text-[11px] text-cmd-danger">{err("monthlyLeads")}</p>
+              <p role="alert" className="mt-1 text-[11px] text-cmd-danger">{err("monthlyLeads")}</p>
             )}
           </div>
 
@@ -342,11 +348,12 @@ export function StartupProfileForm({
               type="number"
               min={0}
               value={profile.monthlyCustomers}
+              aria-invalid={Boolean(err("monthlyCustomers"))}
               onChange={(e) => updateField("monthlyCustomers", Number(e.target.value))}
               className={`${inputCls} font-mono`}
             />
             {err("monthlyCustomers") && (
-              <p className="mt-1 text-[11px] text-cmd-danger">{err("monthlyCustomers")}</p>
+              <p role="alert" className="mt-1 text-[11px] text-cmd-danger">{err("monthlyCustomers")}</p>
             )}
           </div>
         </div>

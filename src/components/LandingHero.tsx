@@ -353,15 +353,16 @@ export function LandingHero({
 
             <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
               {/* 01 Predict */}
-              <div
+              <button
+                type="button"
                 onClick={() => onLaunchDashboard("financials")}
-                className="group cursor-pointer rounded-2xl border border-cmd-border bg-cmd-card p-6 transition hover:border-cmd-lime/50"
+                className="group rounded-2xl border border-cmd-border bg-cmd-card p-6 text-left transition hover:border-cmd-lime/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cmd-lime"
               >
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs font-bold text-cmd-lime">
                     01 · PREDICT
                   </span>
-                  <Flame className="h-5 w-5 text-cmd-warn" />
+                  <Flame className="h-5 w-5 text-cmd-warn" aria-hidden="true" />
                 </div>
                 <h3 className="mt-3 text-lg font-bold text-cmd-text">
                   AI Startup Survival Predictor
@@ -372,20 +373,21 @@ export function LandingHero({
                   scenarios with prioritized recovery moves.
                 </p>
                 <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-cmd-lime group-hover:underline">
-                  Open Survival Engine <ArrowRight className="h-3.5 w-3.5" />
+                  Open Survival Engine <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </span>
-              </div>
+              </button>
 
               {/* 02 Simulate */}
-              <div
+              <button
+                type="button"
                 onClick={() => onLaunchDashboard("simulator")}
-                className="group cursor-pointer rounded-2xl border border-cmd-border bg-cmd-card p-6 transition hover:border-cmd-teal/50"
+                className="group rounded-2xl border border-cmd-border bg-cmd-card p-6 text-left transition hover:border-cmd-teal/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cmd-lime"
               >
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs font-bold text-cmd-teal">
                     02 · SIMULATE
                   </span>
-                  <SlidersHorizontal className="h-5 w-5 text-cmd-teal" />
+                  <SlidersHorizontal className="h-5 w-5 text-cmd-teal" aria-hidden="true" />
                 </div>
                 <h3 className="mt-3 text-lg font-bold text-cmd-text">
                   Digital Twin Simulator
@@ -396,20 +398,21 @@ export function LandingHero({
                   and save scenarios before committing capital.
                 </p>
                 <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-cmd-teal group-hover:underline">
-                  Open Digital Twin <ArrowRight className="h-3.5 w-3.5" />
+                  Open Digital Twin <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </span>
-              </div>
+              </button>
 
               {/* 03 Execute */}
-              <div
+              <button
+                type="button"
                 onClick={() => onLaunchDashboard("agent")}
-                className="group cursor-pointer rounded-2xl border border-cmd-border bg-cmd-card p-6 transition hover:border-cmd-lime/50"
+                className="group rounded-2xl border border-cmd-border bg-cmd-card p-6 text-left transition hover:border-cmd-lime/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cmd-lime"
               >
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs font-bold text-cmd-lime">
                     03 · EXECUTE
                   </span>
-                  <Activity className="h-5 w-5 text-cmd-lime" />
+                  <Activity className="h-5 w-5 text-cmd-lime" aria-hidden="true" />
                 </div>
                 <h3 className="mt-3 text-lg font-bold text-cmd-text">
                   Rule-Verified Growth &amp; Agent
@@ -420,9 +423,9 @@ export function LandingHero({
                   execution sprint, UTM links, and competitor benchmarks.
                 </p>
                 <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-cmd-lime group-hover:underline">
-                  Open Growth Agent <ArrowRight className="h-3.5 w-3.5" />
+                  Open Growth Agent <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </span>
-              </div>
+              </button>
             </div>
 
             <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-cmd-border bg-cmd-card px-5 py-3.5 text-xs text-cmd-muted">

@@ -163,9 +163,9 @@ async function callGeminiJson<T>(
     if (ok) return ok;
   }
 
-  // Fallback: dynamically list models enabled for this API key
+  // Fallback: try at most 2 discovered models to keep tail latency tightly bounded
   const dynamicModels = await discoverCandidateModels(client);
-  for (const model of dynamicModels.slice(0, 8)) {
+  for (const model of dynamicModels.slice(0, 2)) {
     const ok = await tryModel(model);
     if (ok) return ok;
   }

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { stableCacheKey, TtlCache } from "@/lib/cache";
 import { runDecisionEngine } from "@/lib/decision-engine";
 import { generateSurvivalAiSummary } from "@/lib/gemini-service";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { guardAndValidateJson } from "@/lib/request-guard";
 import { runSurvivalEngine, type SurvivalReport } from "@/lib/survival-engine";
 import { SurvivalRequestSchema } from "@/lib/validation";
 
@@ -17,42 +17,23 @@ interface CachedSurvivalResponse {
 const survivalCache = new TtlCache<CachedSurvivalResponse>(100, 5 * 60_000);
 
 export async function POST(request: NextRequest) {
-  const clientIp =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-  const rate = checkRateLimit(`survival:${clientIp}`, 30, 60_000);
-  if (!rate.allowed) {
-    return NextResponse.json(
-      { error: "Too many requests. Please wait a moment." },
-      {
-        status: 429,
-        headers: { "Retry-After": String(rate.retryAfterSeconds) },
-      }
-    );
-  }
+  const guard = await guardAndValidateJson(request, {
+    routePrefix: "survival",
+    rateLimitMax: 30,
+    schema: SurvivalRequestSchema,
+    validationErrorMessage: "Please fix the highlighted survival input fields.",
+    rateLimitMessage: "Too many requests. Please wait a moment.",
+  });
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json(
-      { error: "Invalid JSON payload received." },
-      { status: 400 }
-    );
-  }
-
-  const parsed = SurvivalRequestSchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json(
-      {
-        error: "Please fix the highlighted survival input fields.",
-        fieldErrors: parsed.error.flatten().fieldErrors,
-      },
-      { status: 400 }
-    );
+  if (!guard.ok) {
+    return NextResponse.json(guard.body, {
+      status: guard.status,
+      headers: guard.headers,
+    });
   }
 
   const { profile, cashOnHand, monthlyFixedCosts, monthlyGrowthRatePct, competitorsText } =
-    parsed.data;
+    guard.data;
 
   const cacheKey = stableCacheKey("survival", {
     startup: profile.startupName,
