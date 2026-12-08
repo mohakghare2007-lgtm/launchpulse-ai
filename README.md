@@ -64,10 +64,10 @@ Millions of first-time founders, college-campus D2C brands, and small Indian MSM
 
 ## 7. Technology Stack & Google Services
 - **Google Services Used:**
-  - **Google Gemini API (`@google/genai` SDK):** Uses `gemini-2.5-flash` (low-latency `thinkingBudget: 0` JSON mode) with automatic model fallback (`gemini-2.5-flash-lite`, `gemini-2.0-flash`) to generate grounded 7-day execution calendars and conversion copy critiques.
+  - **Google Gemini API (`@google/genai` SDK):** Uses `gemini-flash-lite-latest` / `gemini-flash-latest` / `gemini-2.5-flash` (with dynamic model discovery & JSON mode) to generate grounded 7-day execution calendars, conversion copy critiques, survival advisor notes, and `PulseBot` answers.
   - **Google AI Studio:** API key provisioning via `GEMINI_API_KEY` stored strictly in server-side environment variables.
 - **Frontend:** Next.js 15 (App Router), React 19, TypeScript (`strict: true`), Tailwind CSS, Lucide Icons, inline zero-latency SVG visuals
-- **Backend / API:** Next.js Route Handlers (`/api/strategy`, `/api/critique`, `/api/health`) with bounded 5-minute TTL response caching (`X-Cache: HIT | MISS`)
+- **Backend / API:** Next.js Route Handlers (`/api/strategy`, `/api/critique`, `/api/survival`, `/api/chat`, `/api/health`) with bounded 5-minute TTL response caching (`X-Cache: HIT | MISS`)
 - **Validation & Security:** Zod schema validation, prompt-injection sanitization, per-IP sliding-window rate limiter, and strict HTTP security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `HSTS`)
 - **Testing:** Node.js native test runner (`npm test`) covering unit economics, guardrails, validation, security/rate-limiting, caching, and fallback AI engines
 
@@ -88,7 +88,7 @@ Millions of first-time founders, college-campus D2C brands, and small Indian MSM
 
 ### Running Locally
 ```bash
-git clone <your-public-repo-url>
+git clone https://github.com/mohakghare2007-lgtm/launchpulse-ai.git
 cd launchpulse-ai
 npm install
 ```
@@ -108,6 +108,13 @@ Open `http://localhost:3000`.
 1. Import the public GitHub repository on [vercel.com](https://vercel.com).
 2. Add `GEMINI_API_KEY` under **Project Settings ➔ Environment Variables**.
 3. Click **Deploy** (single `main` branch deploys automatically with zero extra branches).
+
+---
+
+### Sample Input, Output & Testing Evidence
+- **Sample Preset Input (`BeanSprint` — Campus Cold-Brew D2C):** Price `₹499`, Margin `58%`, `4` repeat orders/yr, Budget `₹4,000/mo`, Visitors `1,800`, Leads `140`, Paid Customers `28`.
+- **Deterministic Engine Output:** Readiness Score `98/100`, Max Safe CAC `₹386`, Break-Even `14 orders/mo`, Guardrail `RULE_MIN_PAID_BUDGET` triggered (paid ads blocked `0%`, 100% routed across Instagram Reels/Shorts, WhatsApp Referrals, Micro-Creators & Niche Communities).
+- **Automated Test Suite:** `npm test` verifies 28 unit and integration test cases across rule guardrails, unit economics, survival forecasting, competitor benchmarking, Zod validation, sanitization, rate limiting, TTL caching, and AI fallbacks.
 
 ---
 
