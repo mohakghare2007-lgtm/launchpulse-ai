@@ -234,7 +234,7 @@ export function LandingHero({
                         <span className="font-semibold">
                           {preset.data.startupName}
                         </span>{" "}
-                        <span className="opacity-75">· {preset.label}</span>
+                        <span>· {preset.label}</span>
                       </button>
                     );
                   })}

@@ -68,8 +68,9 @@ Millions of first-time founders, college-campus D2C brands, and small Indian MSM
   - **Google AI Studio:** API key provisioning via `GEMINI_API_KEY` stored strictly in server-side environment variables.
 - **Frontend:** Next.js 15 (App Router), React 19, TypeScript (`strict: true`), Tailwind CSS, Lucide Icons, inline zero-latency SVG visuals
 - **Backend / API:** Next.js Route Handlers (`/api/strategy`, `/api/critique`, `/api/survival`, `/api/chat`, `/api/health`) with bounded 5-minute TTL response caching (`X-Cache: HIT | MISS`)
-- **Validation & Security:** Shared API security boundary (`src/lib/request-guard.ts`) enforcing `32 KB` max JSON body limits (`HTTP 413`), Zod schema validation (`HTTP 400`), prompt-injection sanitization, per-IP sliding-window rate limiter (`HTTP 429`), and strict HTTP security headers (`Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`)
-- **Testing & Accessibility:** Node.js native test runner (`npm test`) verifying 35 unit, API-guard, A11y, security, and end-to-end integration checks; WAI-ARIA `tablist`/arrow navigation, `aria-invalid` error alerts, `@media (prefers-reduced-motion: reduce)`, and high-contrast Dark/Light themes
+- **Validation & Security:** Shared API security boundary (`src/lib/request-guard.ts`) enforcing `32 KB` max JSON body limits (`HTTP 413`), Zod schema validation (`HTTP 400`), prompt-injection sanitization, per-IP sliding-window rate limiter (`HTTP 429`), strict `http:`/`https:` UTM protocol sanitization, and strict HTTP security headers (`Content-Security-Policy` without `'unsafe-eval'` in production, `Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy`)
+- **Modular AI Architecture:** Split cleanly into single-purpose engines under `src/lib/ai/` (`gemini-client.ts`, `strategy-ai.ts`, `critique-ai.ts`, `chat-and-survival-ai.ts`) with `gemini-service.ts` as public facade
+- **Testing & Accessibility:** Node.js native test runner (`npm test`) verifying 37 unit, API-guard, A11y, XSS/key-redaction security, and end-to-end integration checks; WAI-ARIA `tablist`/arrow navigation, `<th scope="col">` table semantics, SVG `<title>`/`<desc>`, `aria-valuetext`, `aria-invalid` alerts, `@media (prefers-reduced-motion: reduce)`, and high-contrast Dark/Light themes
 
 ---
 
@@ -114,7 +115,7 @@ Open `http://localhost:3000`.
 ### Sample Input, Output & Testing Evidence
 - **Sample Preset Input (`BeanSprint` — Campus Cold-Brew D2C):** Price `₹499`, Margin `58%`, `4` repeat orders/yr, Budget `₹4,000/mo`, Visitors `1,800`, Leads `140`, Paid Customers `28`.
 - **Deterministic Engine Output:** Readiness Score `98/100`, Max Safe CAC `₹386`, Break-Even `14 orders/mo`, Guardrail `RULE_MIN_PAID_BUDGET` triggered (paid ads blocked `0%`, 100% routed across Instagram Reels/Shorts, WhatsApp Referrals, Micro-Creators & Niche Communities).
-- **Automated Test Suite:** `npm test` verifies 35 automated test cases across rule guardrails, unit economics, survival forecasting, competitor benchmarking, shared `32 KB` / `429` API security boundary (`guardAndValidateJson`), accessibility & header invariants, prompt-injection defense, and AI fallbacks.
+- **Automated Test Suite:** `npm test` verifies 37 automated test cases across rule guardrails, unit economics, survival forecasting, competitor benchmarking, all 4 business models, shared `32 KB` / `429` API security boundary (`guardAndValidateJson`), XSS UTM & API-key redaction hygiene, accessibility & header invariants, and AI fallbacks.
 
 ---
 

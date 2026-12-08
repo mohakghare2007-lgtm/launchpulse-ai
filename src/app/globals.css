@@ -11,7 +11,7 @@
   --accent-lime: #b7f36b;
   --accent-teal: #38d9b5;
   --text-main: #f3f6fa;
-  --text-muted: #8d9aa8;
+  --text-muted: #9ba8b7;
   --accent-warn: #ffb84d;
   --accent-danger: #ff647c;
   --border-subtle: rgba(243, 246, 250, 0.09);
@@ -38,6 +38,11 @@ body {
   color: var(--text-main);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-font-smoothing: antialiased;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--accent-lime);
+  outline-offset: 2px;
 }
 
 /* Custom subtle scrollbars for command center panes */

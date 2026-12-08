@@ -8,7 +8,6 @@ import {
   Loader2,
   ShieldAlert,
   Sparkles,
-  Swords,
   TrendingUp,
 } from "lucide-react";
 import type { DecisionReport } from "@/lib/decision-engine";
@@ -18,6 +17,8 @@ import {
   type SurvivalReport,
 } from "@/lib/survival-engine";
 import type { FounderProfileInput } from "@/lib/validation";
+import { CompetitorBenchmarkCard } from "./CompetitorBenchmarkCard";
+import { RunwayTrajectoryChart } from "./RunwayTrajectoryChart";
 
 interface SurvivalBenchmarkPanelProps {
   profile: FounderProfileInput;
@@ -25,121 +26,10 @@ interface SurvivalBenchmarkPanelProps {
   mode?: "both" | "survival" | "competitor";
 }
 
-function RunwayTrajectoryChart({
-  best,
-  normal,
-  worst,
-}: {
-  best: ScenarioForecast;
-  normal: ScenarioForecast;
-  worst: ScenarioForecast;
-}) {
-  const allVals = [
-    0,
-    ...best.monthlyCashPoints,
-    ...normal.monthlyCashPoints,
-    ...worst.monthlyCashPoints,
-  ];
-  const maxVal = Math.max(...allVals, 10000);
-  const minVal = Math.min(...allVals, 0);
-  const range = Math.max(maxVal - minVal, 1);
-
-  const width = 560;
-  const height = 180;
-  const padX = 36;
-  const padY = 18;
-  const plotW = width - padX * 2;
-  const plotH = height - padY * 2;
-
-  const toPoints = (arr: number[]) =>
-    arr
-      .map((val, idx) => {
-        const x = padX + (idx / 12) * plotW;
-        const y = padY + ((maxVal - val) / range) * plotH;
-        return `${x.toFixed(1)},${y.toFixed(1)}`;
-      })
-      .join(" ");
-
-  const zeroY = padY + ((maxVal - 0) / range) * plotH;
-
-  return (
-    <div className="overflow-hidden rounded-xl border border-cmd-border bg-[#090D12] p-4 text-[#F3F6FA]">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span className="font-mono font-bold text-[#F3F6FA]">
-          12-Month Cash Runway Trajectory (₹)
-        </span>
-        <div className="flex flex-wrap items-center gap-3 font-mono text-[11px]">
-          <span className="inline-flex items-center gap-1 text-[#B7F36B]">
-            <span className="h-2 w-2 rounded-full bg-[#B7F36B]" /> Best Case
-          </span>
-          <span className="inline-flex items-center gap-1 text-[#38D9B5]">
-            <span className="h-2 w-2 rounded-full bg-[#38D9B5]" /> Normal Case
-          </span>
-          <span className="inline-flex items-center gap-1 text-[#FF647C]">
-            <span className="h-2 w-2 rounded-full bg-[#FF647C]" /> Worst Case
-          </span>
-        </div>
-      </div>
-
-      <svg
-        viewBox={`0 0 ${width} ${height}`}
-        className="h-44 w-full"
-        role="img"
-        aria-label="12-month Best, Normal, and Worst case cash runway forecast chart"
-      >
-        <line
-          x1={padX}
-          y1={zeroY}
-          x2={width - padX}
-          y2={zeroY}
-          stroke="#334155"
-          strokeDasharray="4 4"
-          strokeWidth="1"
-        />
-        <text x="6" y={zeroY + 4} fill="#8D9AA8" fontSize="9" fontFamily="monospace">
-          ₹0
-        </text>
-
-        <polyline
-          fill="none"
-          stroke="#FF647C"
-          strokeWidth="2.5"
-          points={toPoints(worst.monthlyCashPoints)}
-        />
-        <polyline
-          fill="none"
-          stroke="#38D9B5"
-          strokeWidth="2.8"
-          points={toPoints(normal.monthlyCashPoints)}
-        />
-        <polyline
-          fill="none"
-          stroke="#B7F36B"
-          strokeWidth="2.8"
-          points={toPoints(best.monthlyCashPoints)}
-        />
-
-        {[0, 3, 6, 9, 12].map((m) => {
-          const x = padX + (m / 12) * plotW;
-          return (
-            <text
-              key={m}
-              x={x}
-              y={height - 2}
-              textAnchor="middle"
-              fill="#8D9AA8"
-              fontSize="9"
-              fontFamily="monospace"
-            >
-              M{m}
-            </text>
-          );
-        })}
-      </svg>
-    </div>
-  );
-}
-
+/**
+ * Interactive Survival Predictor (3/6/12-month Best/Normal/Worst runway forecasts,
+ * burn diagnostics, recovery plan) and Field Competitor Benchmark suite.
+ */
 export function SurvivalBenchmarkPanel({
   profile,
   report,
@@ -216,7 +106,10 @@ export function SurvivalBenchmarkPanel({
   return (
     <div className="space-y-6">
       {(mode === "both" || mode === "survival") && (
-        <section className="space-y-5 rounded-2xl border border-cmd-border bg-cmd-card p-6">
+        <section
+          className="space-y-5 rounded-2xl border border-cmd-border bg-cmd-card p-6"
+          aria-label="AI Startup Survival Predictor"
+        >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-cmd-border pb-4">
             <div>
               <h2 className="flex items-center gap-2 text-base font-bold text-cmd-text">
@@ -312,7 +205,6 @@ export function SurvivalBenchmarkPanel({
             </button>
           </form>
 
-          {/* Key Burn & Break-Even KPIs */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div className="rounded-xl border border-cmd-border bg-cmd-bg p-3.5">
               <div className="font-mono text-[10px] uppercase text-cmd-muted">Net Monthly Burn</div>
@@ -339,9 +231,7 @@ export function SurvivalBenchmarkPanel({
                   ? "Self-Sustaining"
                   : `${survival.baseRunwayMonths} mo`}
               </div>
-              <div className="mt-0.5 text-[11px] text-cmd-muted">
-                At current burn &amp; margin
-              </div>
+              <div className="mt-0.5 text-[11px] text-cmd-muted">At current burn &amp; margin</div>
             </div>
 
             <div className="rounded-xl border border-cmd-border bg-cmd-bg p-3.5">
@@ -361,9 +251,7 @@ export function SurvivalBenchmarkPanel({
                   survival.monthlyOrderGap === 0 ? "text-cmd-lime" : "text-cmd-warn"
                 }`}
               >
-                {survival.monthlyOrderGap === 0
-                  ? "0 (Profitable)"
-                  : `+${survival.monthlyOrderGap} orders`}
+                {survival.monthlyOrderGap === 0 ? "0 (Profitable)" : `+${survival.monthlyOrderGap} orders`}
               </div>
               <div className="mt-0.5 text-[11px] text-cmd-muted">
                 Current: {profile.monthlyCustomers}/mo
@@ -379,14 +267,17 @@ export function SurvivalBenchmarkPanel({
 
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-xs">
+              <caption className="sr-only">
+                Best, Normal, and Worst-case 3, 6, and 12-month cash runway forecast
+              </caption>
               <thead>
                 <tr className="border-b border-cmd-border font-mono text-[10px] uppercase text-cmd-muted">
-                  <th className="py-2 pr-3 font-semibold">Scenario</th>
-                  <th className="py-2 pr-3 font-semibold">MoM Growth</th>
-                  <th className="py-2 pr-3 font-semibold">3-Month Cash</th>
-                  <th className="py-2 pr-3 font-semibold">6-Month Cash</th>
-                  <th className="py-2 pr-3 font-semibold">12-Month Cash</th>
-                  <th className="py-2 font-semibold">12-Mo Outlook</th>
+                  <th scope="col" className="py-2 pr-3 font-semibold">Scenario</th>
+                  <th scope="col" className="py-2 pr-3 font-semibold">MoM Growth</th>
+                  <th scope="col" className="py-2 pr-3 font-semibold">3-Month Cash</th>
+                  <th scope="col" className="py-2 pr-3 font-semibold">6-Month Cash</th>
+                  <th scope="col" className="py-2 pr-3 font-semibold">12-Month Cash</th>
+                  <th scope="col" className="py-2 font-semibold">12-Mo Outlook</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-cmd-border">
@@ -451,7 +342,7 @@ export function SurvivalBenchmarkPanel({
                     )}
                     <span>{risk.title}</span>
                   </div>
-                  <p className="mt-1 text-cmd-text/90">{risk.detail}</p>
+                  <p className="mt-1 text-cmd-text">{risk.detail}</p>
                 </div>
               ))}
             </div>
@@ -482,100 +373,10 @@ export function SurvivalBenchmarkPanel({
       )}
 
       {(mode === "both" || mode === "competitor") && (
-        <section className="space-y-4 rounded-2xl border border-cmd-border bg-cmd-card p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-cmd-border pb-4">
-            <div>
-              <h2 className="flex items-center gap-2 text-base font-bold text-cmd-text">
-                <Swords className="h-4 w-4 text-cmd-teal" aria-hidden="true" />
-                Field Growth &amp; Competitor Benchmark ({survival.competitorBenchmark.fieldLabel})
-              </h2>
-              <p className="text-xs text-cmd-muted">
-                Comparing {profile.startupName} against:{" "}
-                <strong className="text-cmd-text">
-                  {survival.competitorBenchmark.referenceCompetitors.join(", ")}
-                </strong>
-              </p>
-            </div>
-            <span className="rounded-full border border-cmd-teal/35 bg-cmd-teal/10 px-3 py-1 font-mono text-xs font-bold text-cmd-teal">
-              Competitive Strength: {survival.competitorBenchmark.competitiveScore}/100
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            <div className="rounded-xl border border-cmd-lime/30 bg-cmd-bg p-3.5 text-xs">
-              <div className="font-mono text-[10px] font-bold uppercase text-cmd-lime">
-                Where You Lead
-              </div>
-              <p className="mt-1 text-cmd-text">{survival.competitorBenchmark.edgeSummary}</p>
-            </div>
-            <div className="rounded-xl border border-cmd-warn/30 bg-cmd-bg p-3.5 text-xs">
-              <div className="font-mono text-[10px] font-bold uppercase text-cmd-warn">
-                Primary Catch-Up Priority
-              </div>
-              <p className="mt-1 text-cmd-text">{survival.competitorBenchmark.catchUpPriority}</p>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            {survival.competitorBenchmark.metrics.map((m) => {
-              const verdictBadge =
-                m.verdict === "LEADING"
-                  ? "bg-cmd-lime/15 text-cmd-lime"
-                  : m.verdict === "COMPETITIVE"
-                    ? "bg-cmd-teal/15 text-cmd-teal"
-                    : "bg-cmd-danger/15 text-cmd-danger";
-
-              const fmt = (val: number) =>
-                m.unit === "₹" ? `₹${val.toLocaleString("en-IN")}` : `${val}${m.unit}`;
-
-              const scaleMax = Math.max(m.yours, m.industryAvg, m.topCompetitors, 1);
-              const yourPct = Math.min(100, Math.round((m.yours / scaleMax) * 100));
-
-              return (
-                <div key={m.metric} className="rounded-xl border border-cmd-border bg-cmd-bg p-3.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-bold text-cmd-text">{m.metric}</span>
-                      <span
-                        className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-bold ${verdictBadge}`}
-                      >
-                        {m.verdict}
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap gap-3 font-mono text-xs">
-                      <span>
-                        You: <strong className="text-cmd-lime">{fmt(m.yours)}</strong>
-                      </span>
-                      <span className="text-cmd-muted">Field Avg: {fmt(m.industryAvg)}</span>
-                      <span className="text-cmd-teal">Top Peers: {fmt(m.topCompetitors)}</span>
-                    </div>
-                  </div>
-
-                  <div
-                    className="mt-2 h-2 w-full overflow-hidden rounded-full bg-cmd-card"
-                    role="progressbar"
-                    aria-label={`${m.metric} benchmark bar`}
-                    aria-valuenow={yourPct}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                  >
-                    <div
-                      className={`h-full rounded-full ${
-                        m.verdict === "LEADING"
-                          ? "bg-cmd-lime"
-                          : m.verdict === "COMPETITIVE"
-                            ? "bg-cmd-teal"
-                            : "bg-cmd-danger"
-                      }`}
-                      style={{ width: `${yourPct}%` }}
-                    />
-                  </div>
-                  <p className="mt-1.5 text-[11px] text-cmd-muted">{m.gapNote}</p>
-                </div>
-              );
-            })}
-          </div>
-        </section>
+        <CompetitorBenchmarkCard
+          startupName={profile.startupName}
+          benchmark={survival.competitorBenchmark}
+        />
       )}
     </div>
   );

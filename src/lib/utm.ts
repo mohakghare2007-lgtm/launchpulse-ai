@@ -9,11 +9,23 @@ export interface UtmConfig {
   content?: string;
 }
 
+/**
+ * Constructs a sanitized campaign attribution URL, rejecting non-HTTP(S) schemes.
+ */
 export function buildUtmUrl(config: UtmConfig): string {
   const raw = config.baseUrl.trim() || "https://example.com";
-  const normalized = raw.startsWith("http://") || raw.startsWith("https://") ? raw : `https://${raw}`;
+  if (/^(javascript|data|vbscript):/i.test(raw)) {
+    return "https://example.com";
+  }
+  const normalized =
+    raw.startsWith("http://") || raw.startsWith("https://")
+      ? raw
+      : `https://${raw}`;
   try {
     const url = new URL(normalized);
+    if (url.protocol !== "http:" && url.protocol !== "https:") {
+      return "https://example.com";
+    }
     const slug = (v: string) =>
       v
         .trim()
@@ -27,7 +39,7 @@ export function buildUtmUrl(config: UtmConfig): string {
     if (config.content) url.searchParams.set("utm_content", slug(config.content));
     return url.toString();
   } catch {
-    return normalized;
+    return "https://example.com";
   }
 }
 
