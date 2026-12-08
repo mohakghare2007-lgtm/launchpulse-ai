@@ -97,8 +97,9 @@ async function callGeminiJson<T>(
   const staticCandidates = [
     ...(cachedWorkingModel ? [cachedWorkingModel] : []),
     "gemini-flash-lite-latest",
+    "gemini-2.0-flash",
     "gemini-flash-latest",
-    "gemini-2.5-flash",
+    "gemini-2.0-flash-lite",
   ];
   const tried = new Set<string>();
   const errors: string[] = [];
@@ -120,33 +121,41 @@ async function callGeminiJson<T>(
   const tryModel = async (model: string): Promise<GeminiCallOutcome<T> | null> => {
     if (tried.has(model)) return null;
     tried.add(model);
-    try {
-      const response = await withTimeout(
-        client.models.generateContent({
-          model,
-          contents: prompt,
-          config: {
-            responseMimeType: "application/json",
-            temperature,
-          },
-        }),
-        12000
-      );
-      const rawText = response.text?.trim() ?? "";
-      if (!rawText) {
-        errors.push(`${model}:EMPTY`);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const response = await withTimeout(
+          client.models.generateContent({
+            model,
+            contents: prompt,
+            config: {
+              responseMimeType: "application/json",
+              temperature,
+            },
+          }),
+          12000
+        );
+        const rawText = response.text?.trim() ?? "";
+        if (!rawText) {
+          errors.push(`${model}:EMPTY`);
+          return null;
+        }
+        cachedWorkingModel = model;
+        return {
+          data: JSON.parse(extractJsonObject(rawText)) as T,
+          modelUsed: model,
+          reason: `Live ${model}`,
+        };
+      } catch (err) {
+        const reason = sanitizeErrorReason(err);
+        errors.push(`${model}:${reason}`);
+        if (attempt === 0 && /503|high demand|UNAVAILABLE/i.test(reason)) {
+          await new Promise((r) => setTimeout(r, 300));
+          continue;
+        }
         return null;
       }
-      cachedWorkingModel = model;
-      return {
-        data: JSON.parse(extractJsonObject(rawText)) as T,
-        modelUsed: model,
-        reason: `Live ${model}`,
-      };
-    } catch (err) {
-      errors.push(`${model}:${sanitizeErrorReason(err)}`);
-      return null;
     }
+    return null;
   };
 
   for (const model of staticCandidates) {
